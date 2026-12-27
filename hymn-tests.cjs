@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const code=html.slice(html.indexOf('// Search keys are derived'),html.indexOf('const labels='));
+const select=new Function(code+';return selectHymns')();
+const rows=[{name:'zeta',referenceNo:'B-2',type:'Entrance',content:'<b>Line</b>'},{name:'Alpha',referenceNo:'A-01',type:'Prayer',content:'<br>Original',extra:{x:1}},{name:'beta',referenceNo:'C-3',type:'Other'}];
+const original=JSON.stringify(rows);
+assert.deepEqual(select(rows).map(x=>x.name),['zeta','Alpha','beta']);
+assert.deepEqual(select(rows,'A').map(x=>x.name),['zeta','Alpha','beta']);
+for(const q of ['A1','A.1','A-1','A01','A.01','A-01','a-01','a.01','ALPHA','lPh']) assert.equal(select(rows,q)[0],rows[1],q);
+assert.deepEqual(select(rows,'e').map(x=>x.name),['zeta','Alpha','beta']);
+assert.equal(select(rows,'ENTRANCE')[0],rows[0]);
+assert.equal(select(rows,'B-2')[0],rows[0]);
+assert.equal(JSON.stringify(rows),original);
+assert.equal(select(rows,'A1')[0].content,'<br>Original');
+assert.equal(select(rows,'A1')[0].referenceNo,'A-01');
+assert.equal((html.match(/selectHymns\(D\.hymns, q\)/g)||[]).length,1);
+console.log('Hymn tests passed');
