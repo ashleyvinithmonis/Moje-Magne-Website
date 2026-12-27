@@ -475,7 +475,9 @@ function home(i){
    let q=inp.value.toLowerCase();
    const matches=selectHymns(D.hymns, q);
    clear.style.display=inp.value?'':'none';
-   meta.textContent=inp.value.trim()?matches.length+' of '+D.hymns.length+' hymns matching "'+inp.value.trim()+'"':D.hymns.length+' hymns in original app order';
+   const trimmed=inp.value.trim();
+   meta.style.display=trimmed?'':'none';
+   meta.textContent=trimmed?matches.length+' of '+D.hymns.length+' hymns matching "'+trimmed+'"':'';
    if(!matches.length){d.append(el('div','No hymns found for "'+inp.value.trim()+'".','empty-state'));return;}
    matches.forEach(h=>tile(d,h.name,h.referenceNo+' · '+h.type,()=>hymn(h)));
   }
