@@ -1,0 +1,308 @@
+(function(){
+  const TEXT_SCALES = [0.78, 0.89, 1, 1.18, 1.36, 1.54, 1.72];
+  const clampSize = v => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(-2, Math.min(4, Math.round(n))) : 0;
+  };
+  const readPref = () => {
+    try { return JSON.parse(localStorage.getItem('mmPrefs') || '{}'); }
+    catch { return {}; }
+  };
+  const savePref = (k, v) => {
+    const p = readPref();
+    p[k] = v;
+    try { localStorage.setItem('mmPrefs', JSON.stringify(p)); } catch {}
+  };
+
+  if (readPref().night) document.body.classList.add('night');
+
+  // Toast helper
+  let toastTimer;
+  function showToast(msg) {
+    let t = document.getElementById('mmToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'mmToast';
+      t.className = 'toast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // Share / copy helper
+  async function shareContent(title, text, url) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const payload = text ? `${text}\n${url}` : url;
+    try {
+      await navigator.clipboard.writeText(payload);
+      showToast('Link copied to clipboard');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = payload;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Link copied to clipboard'); }
+      catch { showToast('Copy failed — use browser address bar'); }
+      ta.remove();
+    }
+  }
+
+  function formatRef(bookEn, chapter, fromV, toV) {
+    const f = Number(fromV);
+    const t = toV != null && toV !== '' ? Number(toV) : f;
+    return `${bookEn} ${chapter}:${f}${t > f ? '-' + t : ''}`;
+  }
+
+  function getBaseUrl() {
+    const rel = document.body.dataset.root || '';
+    const href = new URL(rel || './', window.location.href).href;
+    return href.endsWith('/') ? href : href + '/';
+  }
+
+  function buildVerseUrl(slug, chapter, fromV, toV) {
+    const base = getBaseUrl();
+    const f = Number(fromV);
+    const t = toV != null && toV !== '' ? Number(toV) : f;
+    const qs = t > f ? `?from=${f}&to=${t}` : `?from=${f}&to=${f}`;
+    return `${base}bible/${slug}/${chapter}.html${qs}#v${f}`;
+  }
+
+  // Mount reading tools (Night mode + A− / 100% / A+)
+  function mountTools() {
+    const tools = document.querySelector('.tools[data-mm-tools]');
+    const main = document.getElementById('main');
+    if (!tools || !main) return;
+    const showSize = tools.dataset.size !== 'false';
+
+    const nightBtn = document.createElement('button');
+    nightBtn.type = 'button';
+    nightBtn.className = 'night-btn';
+    const syncNight = () => {
+      const n = document.body.classList.contains('night');
+      nightBtn.textContent = n ? '☀ Light mode' : '☾ Night mode';
+    };
+    syncNight();
+    nightBtn.onclick = () => {
+      const n = document.body.classList.toggle('night');
+      savePref('night', n);
+      syncNight();
+    };
+    tools.appendChild(nightBtn);
+
+    if (showSize) {
+      let size = clampSize(readPref().size);
+      const group = document.createElement('div');
+      group.className = 'size-group';
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', 'Text size');
+
+      const minus = document.createElement('button');
+      minus.type = 'button';
+      minus.textContent = 'A−';
+      minus.setAttribute('aria-label', 'Decrease text size');
+
+      const sizeVal = document.createElement('button');
+      sizeVal.type = 'button';
+      sizeVal.className = 'size-val';
+      sizeVal.title = 'Reset text size';
+      sizeVal.setAttribute('aria-label', 'Reset text size');
+      sizeVal.setAttribute('aria-live', 'polite');
+
+      const plus = document.createElement('button');
+      plus.type = 'button';
+      plus.textContent = 'A+';
+      plus.setAttribute('aria-label', 'Increase text size');
+
+      const apply = () => {
+        const scale = TEXT_SCALES[size + 2];
+        main.style.setProperty('--text-scale', String(scale));
+        sizeVal.textContent = Math.round(scale * 100) + '%';
+        minus.disabled = size <= -2;
+        plus.disabled = size >= 4;
+      };
+
+      minus.onclick = () => { size = clampSize(size - 1); savePref('size', size); apply(); };
+      sizeVal.onclick = () => { size = 0; savePref('size', size); apply(); };
+      plus.onclick = () => { size = clampSize(size + 1); savePref('size', size); apply(); };
+
+      apply();
+      group.append(minus, sizeVal, plus);
+      tools.appendChild(group);
+    }
+  }
+
+  // Chapter page: verse sorting, range highlight, per-verse & range share
+  function initChapterPage() {
+    const article = document.getElementById('chapterVerses');
+    if (!article) return;
+
+    const bookEn = article.dataset.bookEn;
+    const bookLocal = article.dataset.bookLocal;
+    const slug = article.dataset.slug;
+    const chapter = Number(article.dataset.chapter);
+    const maxVerse = Number(article.dataset.maxVerse) || 1;
+    const rows = Array.from(article.querySelectorAll('.verse-row'));
+
+    // Ensure numeric sorting by from_verse, to_verse in the DOM
+    const sorted = rows.slice().sort((a, b) => {
+      const af = Number(a.dataset.from), at = Number(a.dataset.to);
+      const bf = Number(b.dataset.from), bt = Number(b.dataset.to);
+      return (af - bf) || (at - bt);
+    });
+    const orderChanged = sorted.some((el, idx) => el !== rows[idx]);
+    if (orderChanged) {
+      sorted.forEach(el => article.appendChild(el));
+    }
+
+    const fromInput = document.getElementById('rangeFrom');
+    const toInput = document.getElementById('rangeTo');
+    const applyBtn = document.getElementById('rangeApply');
+    const shareRangeBtn = document.getElementById('rangeShare');
+    const resetBtn = document.getElementById('rangeReset');
+    const banner = document.getElementById('rangeBanner');
+
+    function getSelectedRange(fromRaw, toRaw) {
+      let f = Math.max(1, Math.min(maxVerse, Number(fromRaw) || 1));
+      let t = toRaw === '' || toRaw == null ? f : Math.max(1, Math.min(maxVerse, Number(toRaw) || f));
+      if (t < f) { const tmp = f; f = t; t = tmp; }
+      return [f, t];
+    }
+
+    function applyRange(fromV, toV, scroll) {
+      const [f, t] = getSelectedRange(fromV, toV);
+      if (fromInput) fromInput.value = f;
+      if (toInput) toInput.value = t;
+
+      const selectedTexts = [];
+      let firstMatch = null;
+      sorted.forEach(row => {
+        const rf = Number(row.dataset.from);
+        const rt = Number(row.dataset.to);
+        const hit = rt >= f && rf <= t;
+        row.classList.toggle('is-selected', hit);
+        if (hit) {
+          if (!firstMatch) firstMatch = row;
+          selectedTexts.push((rt > rf ? `${rf}-${rt}. ` : `${rf}. `) + row.dataset.text);
+        }
+      });
+
+      const refEn = formatRef(bookEn, chapter, f, t);
+      const refLocal = formatRef(bookLocal, chapter, f, t);
+      const shareUrl = buildVerseUrl(slug, chapter, f, t);
+
+      if (banner) {
+        banner.hidden = false;
+        banner.innerHTML = '';
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `${refEn} (${refLocal})`;
+        info.appendChild(strong);
+        const acts = document.createElement('div');
+        acts.className = 'range-banner-actions';
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn-primary';
+        copyBtn.textContent = 'Share link';
+        copyBtn.onclick = () => shareContent(refEn, `${refEn} — ${selectedTexts.join(' ')}`.slice(0, 1200), shareUrl);
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.textContent = 'Clear highlight';
+        clearBtn.onclick = clearRange;
+        acts.append(copyBtn, clearBtn);
+        banner.append(info, acts);
+      }
+
+      if (scroll && firstMatch) {
+        firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return { f, t, refEn, selectedTexts, shareUrl };
+    }
+
+    function clearRange() {
+      sorted.forEach(r => r.classList.remove('is-selected'));
+      if (banner) banner.hidden = true;
+      const cleanUrl = window.location.pathname;
+      window.history.replaceState(null, '', cleanUrl);
+    }
+
+    // Wire per-verse share buttons
+    sorted.forEach(row => {
+      const btn = row.querySelector('.verse-share');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const f = Number(row.dataset.from);
+        const t = Number(row.dataset.to);
+        const refEn = formatRef(bookEn, chapter, f, t);
+        const url = buildVerseUrl(slug, chapter, f, t);
+        window.history.replaceState(null, '', `?from=${f}&to=${t}#v${f}`);
+        applyRange(f, t, false);
+        shareContent(refEn, `${refEn} — ${row.dataset.text}`, url);
+      });
+    });
+
+    if (applyBtn) {
+      applyBtn.addEventListener('click', () => {
+        const { f, t } = applyRange(fromInput.value, toInput.value, true);
+        window.history.replaceState(null, '', `?from=${f}&to=${t}#v${f}`);
+      });
+    }
+    if (shareRangeBtn) {
+      shareRangeBtn.addEventListener('click', () => {
+        const { f, t, refEn, selectedTexts, shareUrl } = applyRange(fromInput.value, toInput.value, true);
+        window.history.replaceState(null, '', `?from=${f}&to=${t}#v${f}`);
+        shareContent(refEn, `${refEn} — ${selectedTexts.join(' ')}`.slice(0, 1200), shareUrl);
+      });
+    }
+    if (resetBtn) resetBtn.addEventListener('click', clearRange);
+
+    // Check URL query (?from=X&to=Y or ?v=X) or hash (#vX / #vX-Y)
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('from') || params.has('v')) {
+      const f = params.get('from') || params.get('v');
+      const t = params.get('to') || f;
+      applyRange(f, t, true);
+    } else if (window.location.hash && /^#v\d+(-\d+)?$/.test(window.location.hash)) {
+      const parts = window.location.hash.slice(2).split('-');
+      applyRange(parts[0], parts[1] || parts[0], true);
+    }
+  }
+
+  // Prayer share buttons on prayers.html
+  function initPrayerShare() {
+    document.querySelectorAll('.prayer-share').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.target;
+        const title = btn.dataset.title || 'Prayer';
+        const url = `${window.location.origin}${window.location.pathname}#${id}`;
+        shareContent(title, title, url);
+      });
+    });
+  }
+
+  // Export lightweight helpers for inline page scripts
+  window.MM = {
+    shareContent,
+    showToast,
+    formatRef,
+    buildVerseUrl,
+    getBaseUrl
+  };
+
+  mountTools();
+  initChapterPage();
+  initPrayerShare();
+})();

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="kn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f1e36">
+  <title>Somiyak Dhinvasuya (Hymn · ಗಿತಾಂ) — Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</title>
+  <meta name="description" content="Browse and search Konkani Catholic hymns from Somiyak Dhinvasuya by title, type, or number (A1, A.1, A-1, A01, A.01, A-01) in original app order.">
+  <link rel="canonical" href="https://ashleyvinithmonis.github.io/Moje-Magne-Website/hymns.html">
+  <link rel="icon" href="icon.png">
+  <meta property="og:site_name" content="Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Somiyak Dhinvasuya (Hymn · ಗಿತಾಂ) — Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)">
+  <meta property="og:description" content="Browse and search Konkani Catholic hymns from Somiyak Dhinvasuya by title, type, or number (A1, A.1, A-1, A01, A.01, A-01) in original app order.">
+  <meta property="og:url" content="https://ashleyvinithmonis.github.io/Moje-Magne-Website/hymns.html">
+  <meta property="og:image" content="https://ashleyvinithmonis.github.io/Moje-Magne-Website/icon.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Somiyak Dhinvasuya (Hymn · ಗಿತಾಂ) — Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)">
+  <meta name="twitter:description" content="Browse and search Konkani Catholic hymns from Somiyak Dhinvasuya by title, type, or number (A1, A.1, A-1, A01, A.01, A-01) in original app order.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Somiyak Dhinvasuya (Hymn)","url":"https://ashleyvinithmonis.github.io/Moje-Magne-Website/hymns.html","inLanguage":"kn"}</script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<header><a class="brand-link" href="index.html"><img src="icon.png" alt="Navy and gold praying hands"><div class="brand-title">Moje Magne <span>(ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</span></div></a></header>
+<nav aria-label="Primary navigation"><a href="index.html">Home</a><a href="bible.html">Holy Bible</a><a href="prayers.html">Chalthi Magni (Prayer)</a><a href="hymns.html" class="active" aria-current="page">Somiyak Dhinvasuya (Hymn)</a><a href="about.html">About</a></nav>
+<main id="main" class="reading">
+  <div class="tools" data-mm-tools></div>
+  <div id="hymnApp"></div>
+</main>
+<script src="data/hymns.js"></script>
+<footer><strong>Moje Magne · ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</strong><br><a href="https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/releases/download/Moje_Magne_v1/app-debug.apk">↓ Download Android App</a></footer>
+<script src="assets/app.js"></script>
+</body>
+</html>
+<script>
+const D={hymns:window.MM_HYMNS||[]};
+const app=document.getElementById('hymnApp');
+// Search keys are derived only; hymn records are never rewritten.
+function hymnNumberKey(value){return String(value??'').toLowerCase().replace(/[\s.\-]/g,'').replace(/\d+/g,n=>n.replace(/^0+(?=\d)/,''))}
+function selectHymns(hymns, query=''){
+ const q=String(query).trim().toLowerCase(), n=hymnNumberKey(q);
+ return hymns.filter(h=>!q || [h.name,h.referenceNo,h.type].some(v=>String(v??'').toLowerCase().includes(q)) || (n && hymnNumberKey(h.referenceNo).includes(n)));
+}
+const labels=[];
+function el(tag,txt,cls){let x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x}
+function showHymnList(initialQuery=''){
+ app.replaceChildren();
+ app.append(el('h1','Somiyak Dhinvasuya (Hymn · ಗಿತಾಂ)'));
+ let bar=el('div',undefined,'search-bar');
+ let icon=el('span','⌕','search-icon');icon.setAttribute('aria-hidden','true');
+ let inp=el('input');inp.type='search';inp.value=initialQuery;inp.placeholder='Search hymn name, type, or number (e.g. A1, A.01, A-1)';inp.setAttribute('aria-label','Search hymns');
+ let clear=el('button','Clear','search-clear');clear.type='button';
+ bar.append(icon,inp,clear);
+ let meta=el('small','','search-meta');
+ let grid=el('div',undefined,'cards');
+ app.append(bar,meta,grid);
+ function draw(){
+  grid.replaceChildren();
+  let q=inp.value.toLowerCase();
+  const matches=selectHymns(D.hymns, q);
+  const trimmed=inp.value.trim();
+  clear.style.display=inp.value?'':'none';
+  meta.style.display=trimmed?'':'none';
+  meta.textContent=trimmed?matches.length+' of '+D.hymns.length+' hymns matching "'+trimmed+'"':'';
+  if(!matches.length){grid.append(el('div','No hymns found for "'+trimmed+'".','empty-state'));return;}
+  matches.forEach(h=>{
+   let b=el('button',h.name,'tile');b.type='button';
+   b.append(el('small',h.referenceNo+' · '+h.type));
+   b.onclick=()=>{
+    window.history.replaceState(null,'','?h='+encodeURIComponent(h.referenceNo));
+    showHymn(h,inp.value);
+   };
+   grid.append(b);
+  });
+ }
+ clear.onclick=()=>{inp.value='';draw();inp.focus()};
+ inp.oninput=draw;
+ draw();
+}
+function showHymn(h,savedQuery=''){
+ app.replaceChildren();
+ app.append(el('h1',h.name));
+ let back=el('button','← Back to hymns','back');back.type='button';
+ back.onclick=()=>{window.history.replaceState(null,'',window.location.pathname);showHymnList(savedQuery)};
+ let row=el('div',undefined,'toolbar');
+ let badge=el('small',h.referenceNo+' · '+h.type,'hymn-meta');
+ let share=el('button','Share hymn','btn-pill');share.type='button';
+ share.onclick=()=>{
+  const url=window.location.origin+window.location.pathname+'?h='+encodeURIComponent(h.referenceNo);
+  window.MM.shareContent(h.name+' ('+h.referenceNo+')',h.name+' ('+h.referenceNo+' · '+h.type+')',url);
+ };
+ row.append(badge,share);
+ app.append(back,row,el('article',h.content||'Text unavailable.','prewrap'));
+ window.scrollTo({top:0,behavior:'instant'});
+}
+const hParam=new URLSearchParams(window.location.search).get('h');
+if(hParam){
+ const k=hymnNumberKey(hParam);
+ const found=D.hymns.find(x=>hymnNumberKey(x.referenceNo)===k);
+ if(found)showHymn(found,'');
+ else showHymnList(hParam);
+}else{
+ showHymnList('');
+}
+</script>

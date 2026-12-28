@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ashleyvinithmonis.github.io/Moje-Magne-Website/sitemap.xml

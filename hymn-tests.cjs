@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const html=fs.readFileSync(__dirname+'/hymns.html','utf8');
 const code=html.slice(html.indexOf('// Search keys are derived'),html.indexOf('const labels='));
 const select=new Function(code+';return selectHymns')();
 const rows=[{name:'zeta',referenceNo:'B-2',type:'Entrance',content:'<b>Line</b>'},{name:'Alpha',referenceNo:'A-01',type:'Prayer',content:'<br>Original',extra:{x:1}},{name:'beta',referenceNo:'C-3',type:'Other'}];
