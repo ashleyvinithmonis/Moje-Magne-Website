@@ -10,15 +10,17 @@ const APK_URL = 'https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/releases
 const BRAND_NAME = 'Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)';
 const TODAY = '2026-12-28';
 
-// Load canonical data directly from git HEAD:index.html so zero Konkani text or metadata is lost.
+const SOURCE_REF = process.env.SOURCE_REF || '1c3964a:index.html';
+
+// Load canonical data from git history so zero Konkani text or metadata is lost across rebuilds.
 function loadSourceData() {
-  const html = execSync('git show HEAD:index.html', {
+  const html = execSync(`git show ${SOURCE_REF}`, {
     cwd: ROOT,
     maxBuffer: 30 * 1024 * 1024,
     encoding: 'utf8'
   });
   const line = html.split(/\r?\n/).find(l => l.startsWith('const D='));
-  if (!line) throw new Error('Could not find const D= in HEAD:index.html');
+  if (!line) throw new Error(`Could not find const D= in ${SOURCE_REF}`);
   return JSON.parse(line.slice(8).replace(/;\s*$/, ''));
 }
 
@@ -83,6 +85,10 @@ function renderHead({ title, description, canonicalPath, rootRel, ogType = 'webs
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">${ldTag}
   <link rel="stylesheet" href="${esc(cssHref)}">
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>`;
 }
 
