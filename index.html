@@ -119,4 +119,26 @@
         let n = Math.floor(Date.now() / 86400000) % list.length;
         const quote = document.getElementById('dailyQuote');
         const ref = document.getElementById('dailyRef');
-        c
+        const read = document.getElementById('dailyRead');
+        const share = document.getElementById('dailyShare');
+        const next = document.getElementById('dailyNext');
+        function show() {
+            const [slug, en, local, ch, fv, tv, text] = list[n];
+            const t = tv != null ? tv : fv;
+            const refEn = window.MM.formatRef(en, ch, fv, t);
+            const refLocal = window.MM.formatRef(local, ch, fv, t);
+            quote.textContent = text;
+            ref.textContent = refEn + ' · ' + refLocal;
+            read.href = 'bible/' + slug + '/' + ch + '.html?from=' + fv + '&to=' + t + '#v' + fv;
+        }
+        share.onclick = () => {
+            const [slug, en, local, ch, fv, tv, text] = list[n];
+            const t = tv != null ? tv : fv;
+            const refEn = window.MM.formatRef(en, ch, fv, t);
+            const url = window.MM.buildVerseUrl(slug, ch, fv, t);
+            window.MM.shareContent(refEn, refEn + ' — ' + text, url);
+        };
+        next.onclick = () => { n = (n + 1) % list.length; show(); };
+        show();
+    })();
+</script>
