@@ -5,7 +5,7 @@ const path = require('node:path');
 const { execSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const SITE_URL = 'https://ashleyvinithmonis.github.io/Moje-Magne-Website';
+const SITE_URL = 'https://mojemagne.vercel.app';
 const APK_URL = 'https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/releases/download/Moje_Magne_v1/app-debug.apk';
 const BRAND_NAME = 'Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)';
 const TODAY = '2026-12-28';
