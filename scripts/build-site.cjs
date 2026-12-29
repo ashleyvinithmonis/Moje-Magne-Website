@@ -113,7 +113,7 @@ function renderHeader(rootRel, activeKey, { headingTag = 'div' } = {}) {
 }
 
 function renderFooter(rootRel) {
-  return `<footer><strong>Moje Magne · ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</strong><br><a href="${esc(APK_URL)}">↓ Download Android App</a></footer>
+  return `<footer><strong>Moje Magne · ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</strong><div class="footer-links"><a href="${esc(rootRel)}terms/index.html">Terms &amp; Conditions</a><a href="${esc(rootRel)}privacy/index.html">Privacy Policy</a></div><a class="footer-apk" href="${esc(APK_URL)}">↓ Download Android App</a></footer>
 <script src="${esc(rootRel)}assets/app.js"></script>
 </body>
 </html>`;
@@ -215,7 +215,7 @@ function build() {
   })}
 <body data-root="">
 <div id="intro" aria-label="Moje Magne introduction"><div class="intro-inner"><img src="icon.png" alt="Praying hands logo"><strong>Moje Magne</strong><span class="intro-kn">ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</span><span class="line"></span></div><button type="button" id="skipIntro">Skip intro</button></div>
-<script>(function(){const intro=document.getElementById('intro');let closed=false;function close(){if(closed)return;closed=true;intro.classList.add('leaving');setTimeout(()=>intro.remove(),450)}document.getElementById('skipIntro').onclick=close;setTimeout(close,1900);})();</script>
+<script>(function(){const intro=document.getElementById('intro');if(!intro)return;let navType='';try{const e=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];navType=e?e.type:(performance.navigation&&performance.navigation.type===1?'reload':'');}catch{}let sameRef=false;try{sameRef=!!document.referrer&&new URL(document.referrer).origin===window.location.origin;}catch{}let seen=false;try{seen=sessionStorage.getItem('mmIntroShown')==='1';}catch{}const isReload=navType==='reload';if(!isReload&&(seen||sameRef||navType==='back_forward')){intro.remove();return;}try{sessionStorage.setItem('mmIntroShown','1');}catch{}let closed=false;function close(){if(closed)return;closed=true;intro.classList.add('leaving');setTimeout(()=>intro.remove(),450)}document.getElementById('skipIntro').onclick=close;setTimeout(close,1900);})();</script>
 ${renderHeader('', 'home', { headingTag: 'h1' })}
 <main id="main">
   <div class="tools" data-mm-tools data-size="false"></div>
@@ -653,6 +653,260 @@ ${renderHeader('', 'about')}
 ${renderFooter('')}`;
   fs.writeFileSync(path.join(ROOT, 'about.html'), aboutHtml, 'utf8');
   sitemapUrls.push({ loc: `${SITE_URL}/about.html`, priority: '0.6' });
+
+  // 5b. TERMS & CONDITIONS (/terms/index.html)
+  const termsDir = path.join(ROOT, 'terms');
+  ensureDir(termsDir);
+  const termsHtml = `${renderHead({
+    title: `Terms & Conditions — ${BRAND_NAME}`,
+    description: 'Terms & Conditions for using the Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ) website and Android application.',
+    canonicalPath: 'terms/index.html',
+    rootRel: '../'
+  })}
+<body data-root="../">
+${renderHeader('../', '')}
+<main id="main" class="reading">
+  <div class="tools" data-mm-tools></div>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <span>Terms &amp; Conditions</span></nav>
+  <a class="back" href="../index.html">← Back to Home</a>
+
+  <article class="legal-panel">
+    <div class="legal-header">
+      <h1>Terms &amp; Conditions</h1>
+      <p class="legal-brand">Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</p>
+      <p class="legal-effective">Effective Date: [Insert publication date]</p>
+    </div>
+
+    <section>
+      <h2>1. Introduction</h2>
+      <p>Welcome to Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ), a devotional platform created and maintained by Ashley Vinith Monis.</p>
+      <p>By accessing or using the Moje Magne website or Android application, you agree to these Terms &amp; Conditions. If you do not agree with these terms, please discontinue using the platform.</p>
+    </section>
+
+    <section>
+      <h2>2. Purpose of the Platform</h2>
+      <p>Moje Magne is intended to make devotional and religious resources conveniently accessible in one place. The platform provides access to:</p>
+      <ul>
+        <li>Holy Bible</li>
+        <li>Catholic Prayer Book</li>
+        <li>Konkani Hymns Book</li>
+      </ul>
+      <p>The platform is intended for personal prayer, worship, reading, and devotional use.</p>
+    </section>
+
+    <section>
+      <h2>3. Content and Copyright</h2>
+      <p>Moje Magne has been developed using content and resources based on the following applications:</p>
+      <ul>
+        <li>Holy Bible: <a href="https://play.google.com/store/apps/details?id=org.ethiccoders.ckb" target="_blank" rel="noopener noreferrer">Holy Bible – Google Play</a></li>
+        <li>Prayer Book: <a href="https://play.google.com/store/apps/details?id=com.lobosoft.chaltimagni" target="_blank" rel="noopener noreferrer">Chalti Magni – Google Play</a></li>
+        <li>Hymns Book: <a href="https://apkpure.com/somiyak-dhinvasuyam-%E0%B2%B8%E0%B3%8A%E0%B2%AE%E0%B3%8D%E0%B2%AF%E0%B2%BE%E0%B2%95%E0%B3%8D/com.crasta.kanthara/amp" target="_blank" rel="noopener noreferrer">Somiyak Dhinvasuyam – APKPure</a></li>
+      </ul>
+      <p>All rights, ownership, and credits relating to the original content remain with their respective developers, authors, publishers, and copyright holders.</p>
+      <p>Moje Magne does not claim ownership of third-party content unless explicitly stated. If you are a rights holder and have a concern regarding content displayed on this platform, please contact the developer.</p>
+    </section>
+
+    <section>
+      <h2>4. Acceptable Use</h2>
+      <p>Users agree to use Moje Magne responsibly and only for lawful purposes.</p>
+      <p>You must not:</p>
+      <ul>
+        <li>Attempt to disrupt or damage the website or application.</li>
+        <li>Attempt unauthorized access to the platform or its resources.</li>
+        <li>Reproduce or redistribute copyrighted material in violation of the rights of its owners.</li>
+        <li>Use the platform for unlawful or harmful activities.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Third-Party Links and Services</h2>
+      <p>Moje Magne may contain links to external websites, applications, and services. These third-party platforms operate independently and have their own terms and privacy policies.</p>
+      <p>We are not responsible for the content, availability, security, or practices of external websites.</p>
+    </section>
+
+    <section>
+      <h2>6. Accuracy and Availability</h2>
+      <p>We make reasonable efforts to provide useful and accessible devotional content. However, we do not guarantee that all content will always be complete, accurate, error-free, or available without interruption.</p>
+      <p>Features and content may be updated, modified, or discontinued when necessary.</p>
+    </section>
+
+    <section>
+      <h2>7. Limitation of Liability</h2>
+      <p>Moje Magne is provided for general devotional and informational use. To the extent permitted by applicable law, the developer shall not be liable for losses or damages arising from the use of, or inability to use, the platform or from reliance on its content.</p>
+      <p>Nothing in these terms excludes liability where such exclusion is not permitted by applicable law.</p>
+    </section>
+
+    <section>
+      <h2>8. Changes to These Terms</h2>
+      <p>These Terms &amp; Conditions may be updated from time to time. Updated terms will be published on this page, together with a revised effective date.</p>
+      <p>Continued use of Moje Magne after changes are published constitutes acceptance of the updated terms, to the extent permitted by law.</p>
+    </section>
+
+    <section>
+      <h2>9. Contact</h2>
+      <p>For questions, suggestions, or concerns regarding Moje Magne:</p>
+      <div class="legal-contact">
+        <p><strong>Developer:</strong> Ashley Vinith Monis</p>
+        <p><strong>Website:</strong> <a href="https://ashleyvinithmonis.vercel.app" target="_blank" rel="noopener noreferrer">https://ashleyvinithmonis.vercel.app</a></p>
+        <p><strong>Issues and Feedback:</strong> <a href="https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/issues" target="_blank" rel="noopener noreferrer">https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/issues</a></p>
+        <p><strong>Instagram:</strong> <a href="https://www.instagram.com/ashleyvinithmonis" target="_blank" rel="noopener noreferrer">https://www.instagram.com/ashleyvinithmonis</a></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>10. Acceptance</h2>
+      <p>By using Moje Magne, you acknowledge that you have read and understood these Terms &amp; Conditions.</p>
+    </section>
+
+    <div class="legal-closing">
+      <p>Thank you for using Moje Magne.</p>
+      <p><strong>Praise the Lord. God bless you!</strong></p>
+    </div>
+  </article>
+</main>
+${renderFooter('../')}`;
+  fs.writeFileSync(path.join(termsDir, 'index.html'), termsHtml, 'utf8');
+  sitemapUrls.push({ loc: `${SITE_URL}/terms/`, priority: '0.4' });
+
+  // 5c. PRIVACY POLICY (/privacy/index.html)
+  const privacyDir = path.join(ROOT, 'privacy');
+  ensureDir(privacyDir);
+  const privacyHtml = `${renderHead({
+    title: `Privacy Policy — ${BRAND_NAME}`,
+    description: 'Privacy Policy explaining how Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ) handles information on its website and Android application.',
+    canonicalPath: 'privacy/index.html',
+    rootRel: '../'
+  })}
+<body data-root="../">
+${renderHeader('../', '')}
+<main id="main" class="reading">
+  <div class="tools" data-mm-tools></div>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <span>Privacy Policy</span></nav>
+  <a class="back" href="../index.html">← Back to Home</a>
+
+  <article class="legal-panel">
+    <div class="legal-header">
+      <h1>Privacy Policy</h1>
+      <p class="legal-brand">Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</p>
+      <p class="legal-effective">Effective Date: [Insert publication date]</p>
+    </div>
+
+    <section>
+      <h2>1. Introduction</h2>
+      <p>Your privacy is important to us.</p>
+      <p>This Privacy Policy explains how Moje Magne, a devotional website and Android application developed by Ashley Vinith Monis, handles information when you use the platform.</p>
+      <p>Moje Magne provides access to devotional resources, including the Holy Bible, Prayer Book, and Hymns Book.</p>
+    </section>
+
+    <section>
+      <h2>2. Accounts and Personal Information</h2>
+      <p>Moje Magne does not provide user account registration or login facilities.</p>
+      <p>You are not required to create an account or provide personal information to access the platform's main devotional features.</p>
+      <p>We do not intentionally collect personal information through account registration because account registration is not available.</p>
+      <p>If you contact the developer voluntarily, the information you provide may be used to respond to your enquiry.</p>
+    </section>
+
+    <section>
+      <h2>3. Analytics, Firebase and Advertisements</h2>
+      <p>Moje Magne does not use:</p>
+      <ul>
+        <li>Google Analytics or other analytics services.</li>
+        <li>Firebase services.</li>
+        <li>Advertising networks or in-app advertisements.</li>
+      </ul>
+      <p>We do not intentionally track users' activity through analytics or advertising services.</p>
+    </section>
+
+    <section>
+      <h2>4. Android Application Permissions</h2>
+      <p>The Android application may require certain device permissions to support its functionality.</p>
+      <p>The exact permissions used by the application must be considered alongside the permissions displayed by Android during installation or use.</p>
+      <p>Moje Magne does not intentionally request access to personal information unrelated to the application's functionality.</p>
+      <p class="legal-note"><strong>Note:</strong> The developer will publish an accurate list of Android permissions after verifying the application's final Android configuration.</p>
+    </section>
+
+    <section>
+      <h2>5. Information Stored on Your Device</h2>
+      <p>Certain application or website preferences, such as reading settings, theme preferences, or text-size choices, may be stored locally on your device if those features use local storage.</p>
+      <p>Such locally stored preferences are not the same as an online user account.</p>
+      <p>You may be able to clear this information through your browser or device settings. Clearing application data may reset locally stored preferences.</p>
+    </section>
+
+    <section>
+      <h2>6. Hosting and Technical Information</h2>
+      <p>When you access the website, the website hosting provider or related infrastructure may automatically process certain technical information, such as IP addresses, browser information, and server request logs, for purposes such as delivering the website, maintaining security, and troubleshooting.</p>
+      <p>This information may be processed under the hosting provider's own policies.</p>
+      <p>Moje Magne does not use a separate analytics service to monitor visitors.</p>
+    </section>
+
+    <section>
+      <h2>7. Third-Party Websites and Applications</h2>
+      <p>Moje Magne may provide links to external websites and applications, including:</p>
+      <ul>
+        <li>Google Play Store</li>
+        <li>APKPure</li>
+        <li>GitHub</li>
+        <li>Developer's personal website</li>
+      </ul>
+      <p>When you visit an external platform, its own privacy policy and terms apply.</p>
+      <p>We do not control how third-party platforms collect, use, or process information.</p>
+    </section>
+
+    <section>
+      <h2>8. Data Sharing and Selling</h2>
+      <p>Moje Magne does not sell personal information.</p>
+      <p>We do not intentionally share users' personal information for advertising or analytics purposes.</p>
+      <p>Information may be processed by service providers when technically necessary to operate the website or deliver external services, subject to their applicable policies.</p>
+    </section>
+
+    <section>
+      <h2>9. Data Security</h2>
+      <p>Reasonable care is taken to maintain the security and integrity of the platform.</p>
+      <p>However, no website, application, or electronic transmission can be guaranteed to be completely secure.</p>
+    </section>
+
+    <section>
+      <h2>10. Children's Privacy</h2>
+      <p>Moje Magne is a general devotional platform and is not designed to collect personal information from children.</p>
+      <p>Since the platform does not provide user accounts, children are not required to register or submit personal information to access its main features.</p>
+      <p>Parents and guardians are encouraged to guide children's use of online services.</p>
+    </section>
+
+    <section>
+      <h2>11. Your Privacy Choices</h2>
+      <p>You may choose not to provide personal information when contacting the developer.</p>
+      <p>You may also clear locally stored website preferences through your browser settings or clear application data through your Android device settings.</p>
+      <p>For privacy-related questions or requests concerning information you have voluntarily provided, you may contact the developer.</p>
+    </section>
+
+    <section>
+      <h2>12. Changes to This Privacy Policy</h2>
+      <p>This Privacy Policy may be updated when the platform's features, services, or privacy practices change.</p>
+      <p>Any updates will be published on this page with a revised effective date.</p>
+    </section>
+
+    <section>
+      <h2>13. Contact</h2>
+      <p>For questions or concerns regarding this Privacy Policy:</p>
+      <div class="legal-contact">
+        <p><strong>Developer:</strong> Ashley Vinith Monis</p>
+        <p><strong>Website:</strong> <a href="https://ashleyvinithmonis.vercel.app" target="_blank" rel="noopener noreferrer">https://ashleyvinithmonis.vercel.app</a></p>
+        <p><strong>Instagram:</strong> <a href="https://www.instagram.com/ashleyvinithmonis" target="_blank" rel="noopener noreferrer">https://www.instagram.com/ashleyvinithmonis</a></p>
+        <p><strong>Issues and Feedback:</strong> <a href="https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/issues" target="_blank" rel="noopener noreferrer">https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/issues</a></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>14. Closing Statement</h2>
+      <p>Thank you for using Moje Magne.</p>
+      <p>May this platform help you grow in faith, prayer, and devotion.</p>
+      <p class="legal-closing"><strong>Praise the Lord. God bless you!</strong></p>
+    </section>
+  </article>
+</main>
+${renderFooter('../')}`;
+  fs.writeFileSync(path.join(privacyDir, 'index.html'), privacyHtml, 'utf8');
+  sitemapUrls.push({ loc: `${SITE_URL}/privacy/`, priority: '0.4' });
 
   // 6. BIBLE BOOK & CHAPTER STATIC PAGES (73 books + 1,334 chapters)
   const bibleDir = path.join(ROOT, 'bible');

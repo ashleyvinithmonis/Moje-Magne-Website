@@ -38,7 +38,7 @@
                 class="intro-kn">ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</span><span class="line"></span></div><button type="button"
             id="skipIntro">Skip intro</button>
     </div>
-    <script>(function () { const intro = document.getElementById('intro'); let closed = false; function close() { if (closed) return; closed = true; intro.classList.add('leaving'); setTimeout(() => intro.remove(), 450) } document.getElementById('skipIntro').onclick = close; setTimeout(close, 1900); })();</script>
+    <script>(function () { const intro = document.getElementById('intro'); if (!intro) return; let navType = ''; try { const e = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; navType = e ? e.type : (performance.navigation && performance.navigation.type === 1 ? 'reload' : ''); } catch { } let sameRef = false; try { sameRef = !!document.referrer && new URL(document.referrer).origin === window.location.origin; } catch { } let seen = false; try { seen = sessionStorage.getItem('mmIntroShown') === '1'; } catch { } const isReload = navType === 'reload'; if (!isReload && (seen || sameRef || navType === 'back_forward')) { intro.remove(); return; } try { sessionStorage.setItem('mmIntroShown', '1'); } catch { } let closed = false; function close() { if (closed) return; closed = true; intro.classList.add('leaving'); setTimeout(() => intro.remove(), 450) } document.getElementById('skipIntro').onclick = close; setTimeout(close, 1900); })();</script>
     <header><a class="brand-link" href="index.html"><img src="icon.png" alt="Navy and gold praying hands">
             <h1>Moje Magne <span>(ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</span></h1>
         </a></header>
@@ -50,12 +50,10 @@
         <section class="hero">
             <div>
                 <span class="hero-eyebrow">KONKANI DEVOTIONAL LIBRARY</span>
-                <!-- <h2>Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</h2> -->
-                <!-- <p class="hero-kn">ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</p> -->
-                <p>Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ) is a website for konkani Holy Bible,Prayer Book and Hymns</p>
-                <br>
-                <p>Povitr Pustak (Holy Bible, Chalthi Magni (Prayer), and Somiyak Dhinvasuya (Hymn) in Konkani
-                </p>
+                <h2>Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</h2>
+                <p class="hero-kn">ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</p>
+                <p>Holy Bible, Chalthi Magni (Prayer), and Somiyak Dhinvasuya (Hymn) in Konkani — with shareable,
+                    Google-searchable Bible verses.</p>
                 <a class="download"
                     href="https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/releases/download/Moje_Magne_v1/app-debug.apk">↓
                     Download Android App</a>
@@ -104,9 +102,12 @@
         </div>
     </main>
     <script src="data/daily-verses.js"></script>
-    <footer><strong>Moje Magne · ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</strong><br><a
+    <footer><strong>Moje Magne · ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</strong>
+        <div class="footer-links"><a href="terms/index.html">Terms &amp; Conditions</a><a
+                href="privacy/index.html">Privacy Policy</a></div><a class="footer-apk"
             href="https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/releases/download/Moje_Magne_v1/app-debug.apk">↓
-            Download Android App</a></footer>
+            Download Android App</a>
+    </footer>
     <script src="assets/app.js"></script>
 </body>
 
@@ -118,26 +119,4 @@
         let n = Math.floor(Date.now() / 86400000) % list.length;
         const quote = document.getElementById('dailyQuote');
         const ref = document.getElementById('dailyRef');
-        const read = document.getElementById('dailyRead');
-        const share = document.getElementById('dailyShare');
-        const next = document.getElementById('dailyNext');
-        function show() {
-            const [slug, en, local, ch, fv, tv, text] = list[n];
-            const t = tv != null ? tv : fv;
-            const refEn = window.MM.formatRef(en, ch, fv, t);
-            const refLocal = window.MM.formatRef(local, ch, fv, t);
-            quote.textContent = text;
-            ref.textContent = refEn + ' · ' + refLocal;
-            read.href = 'bible/' + slug + '/' + ch + '.html?from=' + fv + '&to=' + t + '#v' + fv;
-        }
-        share.onclick = () => {
-            const [slug, en, local, ch, fv, tv, text] = list[n];
-            const t = tv != null ? tv : fv;
-            const refEn = window.MM.formatRef(en, ch, fv, t);
-            const url = window.MM.buildVerseUrl(slug, ch, fv, t);
-            window.MM.shareContent(refEn, refEn + ' — ' + text, url);
-        };
-        next.onclick = () => { n = (n + 1) % list.length; show(); };
-        show();
-    })();
-</script>
+        c
