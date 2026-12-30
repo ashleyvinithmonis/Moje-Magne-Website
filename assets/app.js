@@ -293,6 +293,120 @@
     });
   }
 
+  // Bookmarks: kept in this browser only
+  const readMarks = () => {
+    try {
+      const m = JSON.parse(localStorage.getItem('mmBookmarks') || '[]');
+      return Array.isArray(m) ? m : [];
+    } catch { return []; }
+  };
+  const writeMarks = m => {
+    try { localStorage.setItem('mmBookmarks', JSON.stringify(m)); return true; }
+    catch { showToast('This browser is not allowing bookmarks'); return false; }
+  };
+
+  function wireMark(btn, item) {
+    const sync = () => {
+      const on = readMarks().some(m => m.id === item.id);
+      btn.textContent = on ? '★ Saved' : '☆ Bookmark';
+      btn.setAttribute('aria-pressed', String(on));
+    };
+    btn.addEventListener('click', () => {
+      const marks = readMarks();
+      const i = marks.findIndex(m => m.id === item.id);
+      if (i < 0) marks.unshift(item); else marks.splice(i, 1);
+      if (writeMarks(marks)) sync();
+    });
+    sync();
+  }
+
+  function makeButton(cls) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    return b;
+  }
+
+  function initBookmarks() {
+    const article = document.getElementById('chapterVerses');
+    if (article) {
+      const d = article.dataset;
+      article.querySelectorAll('.verse-row').forEach(row => {
+        const share = row.querySelector('.verse-share');
+        if (!share) return;
+        const { from, to, text } = row.dataset;
+        const btn = makeButton('verse-share verse-mark');
+        const wrap = document.createElement('div');
+        wrap.className = 'verse-actions';
+        share.replaceWith(wrap);
+        wrap.append(share, btn);
+        wireMark(btn, {
+          id: `v:${d.slug}:${d.chapter}:${from}-${to}`,
+          title: `${formatRef(d.bookEn, d.chapter, from, to)} · ${formatRef(d.bookLocal, d.chapter, from, to)}`,
+          sub: text,
+          url: `bible/${d.slug}/${d.chapter}.html?from=${from}&to=${to}#v${from}`
+        });
+      });
+    }
+    document.querySelectorAll('.prayer-share').forEach(share => {
+      const btn = makeButton('verse-share verse-mark');
+      const wrap = document.createElement('div');
+      wrap.className = 'verse-actions';
+      share.replaceWith(wrap);
+      wrap.append(share, btn);
+      const id = share.dataset.target;
+      wireMark(btn, { id: `p:${id}`, title: share.dataset.title, sub: 'Prayer', url: `prayers.html#${id}` });
+    });
+    const hymn = document.querySelector('article[data-hymn-ref]');
+    if (hymn) {
+      const { hymnRef, hymnName, hymnType, hymnPath } = hymn.dataset;
+      wireMark(document.getElementById('hymnMark'), {
+        id: `h:${hymnRef}`, title: hymnName, sub: `${hymnRef} · ${hymnType}`, url: hymnPath
+      });
+      document.getElementById('hymnShare').addEventListener('click', () => {
+        const label = `${hymnName} (${hymnRef} · ${hymnType})`;
+        shareContent(`${hymnName} (${hymnRef})`, label, window.location.origin + window.location.pathname);
+      });
+    }
+  }
+
+  // Offline reading
+  function initOffline() {
+    const tools = document.querySelector('.tools[data-mm-tools]');
+    if (!tools) return;
+    const group = document.createElement('div');
+    group.className = 'tool-group';
+    const link = document.createElement('a');
+    link.className = 'tool-link';
+    link.href = new URL('bookmarks.html', getBaseUrl()).href;
+    link.textContent = '★ Bookmarks';
+    group.append(link);
+    tools.append(group);
+
+    if (!('serviceWorker' in navigator) || !window.isSecureContext || !window.caches) return;
+    navigator.serviceWorker.register(new URL('sw.js', getBaseUrl())).catch(() => {});
+    const btn = makeButton('offline-btn');
+    btn.textContent = '↓ Save for offline';
+    group.append(btn);
+    btn.addEventListener('click', async () => {
+      if (!window.confirm('Download the whole library (about 65 MB) for reading without internet?')) return;
+      btn.disabled = true;
+      let failed = 0;
+      try {
+        const base = getBaseUrl();
+        const files = await (await fetch(new URL('offline-files.json', base))).json();
+        const cache = await caches.open('mm-library');
+        for (let i = 0; i < files.length; i += 12) {
+          await Promise.all(files.slice(i, i + 12).map(f => cache.add(new URL(f, base)).catch(() => { failed++; })));
+          btn.textContent = `Saving ${Math.round(Math.min(files.length, i + 12) / files.length * 100)}%`;
+        }
+      } catch { failed = -1; }
+      btn.disabled = false;
+      btn.textContent = failed ? '↓ Retry offline save' : '✓ Saved for offline';
+      showToast(failed ? 'Some pages could not be saved. Check your connection and retry.' : 'Library saved for offline reading');
+    });
+  }
+
   // Export lightweight helpers for inline page scripts
   window.MM = {
     shareContent,
@@ -305,4 +419,6 @@
   mountTools();
   initChapterPage();
   initPrayerShare();
+  initBookmarks();
+  initOffline();
 })();

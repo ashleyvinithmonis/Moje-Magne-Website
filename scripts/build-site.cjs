@@ -433,12 +433,12 @@ ${renderFooter('')}
   function parseQuick() {
     showErr('');
     const raw = quickInp.value.trim();
-    const m = raw.match(/^(.+?)\s+(\d+)(?:\s*:\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?$/);
+    const m = raw.match(/^(.+?)\\s+(\\d+)(?:\\s*:\\s*(\\d+)(?:\\s*[-–—]\\s*(\\d+))?)?$/);
     if (!m) {
       showErr('Enter a reference like "Genesis 1:1-5" or "John 3:16".');
       return;
     }
-    const q = normBook(m[1]);
+    const q = normBook(m[1].replace(/^([12])(?=.*(?:samuel|kings))/i, (d) => d === '1' ? 'I ' : 'II '));
     const match = books.find(b => normBook(b.en) === q || normBook(b.local) === q)
       || books.find(b => normBook(b.en).startsWith(q) || normBook(b.local).includes(q));
     if (!match) {

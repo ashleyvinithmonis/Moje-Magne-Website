@@ -1,0 +1,122 @@
+'use strict';
+// Builds hymn pages, the Bible search index, bookmarks page, sitemap entries and offline file list.
+// Run after editing content: node scripts/build-extras.cjs
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const ROOT = path.resolve(__dirname, '..');
+const SITE = 'https://mojemagne.vercel.app';
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s, 'utf8');
+const load = f => { const c = { window: {} }; vm.runInNewContext(read(f), c); return c.window; };
+const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const unesc = v => v.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]);
+
+// Page shell is taken from hymns.html so header, navigation and footer stay identical.
+const shell = read('hymns.html');
+const cut = (a, b) => shell.slice(shell.indexOf(a), shell.indexOf(b) + b.length);
+const header = cut('<header>', '</nav>');
+const footer = cut('<footer>', '</footer>');
+const rel = (html, root) => html.replace(/(href|src)="(?!https?:|#|\/)/g, `$1="${root}`);
+
+function page({ file, root, title, desc, body, scripts = '', noindex = false }) {
+  const url = `${SITE}/${file}`;
+  write(file, `<!doctype html>
+<html lang="kn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f1e36">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(desc)}">${noindex ? '\n  <meta name="robots" content="noindex">' : `
+  <link rel="canonical" href="${url}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(desc)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${SITE}/icon.png">
+  <meta name="twitter:card" content="summary">`}
+  <link rel="icon" href="${root}icon.png">
+  <link rel="stylesheet" href="${root}assets/style.css">
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body data-root="${root}">
+${rel(header, root)}
+<main id="main" class="reading">
+  <div class="tools" data-mm-tools></div>
+${body}
+</main>
+${rel(footer, root)}
+<script src="${root}assets/app.js"></script>
+${scripts}</body>
+</html>
+`);
+}
+
+// 1. One page per hymn, in the original app order
+const hymns = load('data/hymns.js').MM_HYMNS;
+const slugs = hymns.map(h => h.referenceNo.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+if (new Set(slugs).size !== slugs.length) throw new Error('Two hymns share a number, so their links would clash');
+fs.mkdirSync(path.join(ROOT, 'hymns'), { recursive: true });
+hymns.forEach((h, i) => {
+  const nav = (j, label) => j >= 0 && j < hymns.length ? `<a href="${slugs[j]}.html">${label}</a>` : '<span></span>';
+  page({
+    file: `hymns/${slugs[i]}.html`,
+    root: '../',
+    title: `${h.name} (${h.referenceNo}) — Somiyak Dhinvasuya | Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)`,
+    desc: `${h.referenceNo} · ${h.type} · ${h.name} — Konkani Catholic hymn.`,
+    body: `  <a class="back" href="../hymns.html">← Back to hymns</a>
+  <h1>${esc(h.name)}</h1>
+  <div class="toolbar"><small class="hymn-meta">${esc(h.referenceNo)} · ${esc(h.type)}</small><button type="button" class="btn-pill" id="hymnShare">Share hymn</button><button type="button" class="btn-pill" id="hymnMark">☆ Bookmark</button></div>
+  <article class="prewrap" data-hymn-ref="${esc(h.referenceNo)}" data-hymn-name="${esc(h.name)}" data-hymn-type="${esc(h.type)}" data-hymn-path="hymns/${slugs[i]}.html">${esc(h.content || 'Text unavailable.')}</article>
+  <div class="toolbar chapter-nav">${nav(i - 1, '← Previous hymn')}${nav(i + 1, 'Next hymn →')}</div>`
+  });
+});
+
+// 2. Bible search index, read from the published chapter pages
+const books = load('data/books.js').MM_BOOKS;
+const verses = [];
+for (const b of books) {
+  for (let c = 1; c <= b.chapters; c++) {
+    const html = read(`bible/${b.slug}/${c}.html`);
+    for (const m of html.matchAll(/class="verse-row"[^>]*data-from="(\d+)" data-to="(\d+)" data-text="([^"]*)"/g)) {
+      verses.push([b.slug, c, Number(m[1]), Number(m[2]), unesc(m[3])]);
+    }
+  }
+}
+write('data/verses.js', `window.MM_VERSES=${JSON.stringify(verses)};\n`);
+
+// 3. Bookmarks page
+page({
+  file: 'bookmarks.html', root: '', noindex: true,
+  title: 'Bookmarks — Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)',
+  desc: 'Your saved verses, prayers and hymns.',
+  body: `  <h1>Bookmarks</h1>
+  <p class="page-subtitle">Saved on this device and browser only.</p>
+  <div id="markList"></div>`,
+  scripts: '<script src="assets/bookmarks.js"></script>\n'
+});
+
+// 4. Sitemap
+let map = read('sitemap.xml').replace(/^.*\/hymns\/.*\n/gm, '');
+const stamp = (map.match(/<lastmod>([^<]+)/) || [])[1];
+map = map.replace('</urlset>', slugs.map(s => `  <url><loc>${SITE}/hymns/${s}.html</loc><lastmod>${stamp}</lastmod><priority>0.6</priority></url>\n`).join('') + '</urlset>');
+write('sitemap.xml', map);
+
+// 5. Files for "Save for offline"
+const files = [];
+(function walk(dir) {
+  for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+    const p = dir ? `${dir}/${e.name}` : e.name;
+    if (e.isDirectory()) { if (e.name !== 'scripts' && !e.name.startsWith('.')) walk(p); }
+    else if (/\.(html|css|js|svg|png)$/.test(e.name) && e.name !== 'sw.js' && !e.name.startsWith('google')) {
+      files.push(p.replace(/(^|\/)index\.html$/, '$1') || './');
+    }
+  }
+})('');
+write('offline-files.json', JSON.stringify(files));
+const bytes = files.reduce((n, f) => n + fs.statSync(path.join(ROOT, f === './' ? 'index.html' : f.endsWith('/') ? f + 'index.html' : f)).size, 0);
+console.log(`${hymns.length} hymn pages, ${verses.length} verses indexed, ${files.length} offline files, ${(bytes / 1e6).toFixed(1)} MB`);

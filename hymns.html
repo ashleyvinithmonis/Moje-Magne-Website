@@ -52,7 +52,7 @@ function showHymnList(initialQuery=''){
  app.append(el('h1','Somiyak Dhinvasuya (Hymn · ಗಿತಾಂ)'));
  let bar=el('div',undefined,'search-bar');
  let icon=el('span','⌕','search-icon');icon.setAttribute('aria-hidden','true');
- let inp=el('input');inp.type='search';inp.value=initialQuery;inp.placeholder='Search hymn name, type, or number (e.g. A1, A.01, A-1)';inp.setAttribute('aria-label','Search hymns');
+ let inp=el('input');inp.id='hymnSearch';inp.type='search';inp.value=initialQuery;inp.placeholder='Search hymn name, type, or number (e.g. A1, A.01, A-1)';inp.setAttribute('aria-label','Search hymns');
  let clear=el('button','Clear','search-clear');clear.type='button';
  bar.append(icon,inp,clear);
  let meta=el('small','','search-meta');
@@ -68,42 +68,26 @@ function showHymnList(initialQuery=''){
   meta.textContent=trimmed?matches.length+' of '+D.hymns.length+' hymns matching "'+trimmed+'"':'';
   if(!matches.length){grid.append(el('div','No hymns found for "'+trimmed+'".','empty-state'));return;}
   matches.forEach(h=>{
-   let b=el('button',h.name,'tile');b.type='button';
+   let b=el('a',h.name,'tile');b.href=hymnPath(h);
    b.append(el('small',h.referenceNo+' · '+h.type));
-   b.onclick=()=>{
-    window.history.replaceState(null,'','?h='+encodeURIComponent(h.referenceNo));
-    showHymn(h,inp.value);
-   };
    grid.append(b);
   });
+  window.history.replaceState(null,'',trimmed?'?q='+encodeURIComponent(inp.value):window.location.pathname);
  }
  clear.onclick=()=>{inp.value='';draw();inp.focus()};
  inp.oninput=draw;
  draw();
 }
-function showHymn(h,savedQuery=''){
- app.replaceChildren();
- app.append(el('h1',h.name));
- let back=el('button','← Back to hymns','back');back.type='button';
- back.onclick=()=>{window.history.replaceState(null,'',window.location.pathname);showHymnList(savedQuery)};
- let row=el('div',undefined,'toolbar');
- let badge=el('small',h.referenceNo+' · '+h.type,'hymn-meta');
- let share=el('button','Share hymn','btn-pill');share.type='button';
- share.onclick=()=>{
-  const url=window.location.origin+window.location.pathname+'?h='+encodeURIComponent(h.referenceNo);
-  window.MM.shareContent(h.name+' ('+h.referenceNo+')',h.name+' ('+h.referenceNo+' · '+h.type+')',url);
- };
- row.append(badge,share);
- app.append(back,row,el('article',h.content||'Text unavailable.','prewrap'));
- window.scrollTo({top:0,behavior:'instant'});
-}
-const hParam=new URLSearchParams(window.location.search).get('h');
+function hymnPath(h){return 'hymns/'+h.referenceNo.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.html'}
+// Old ?h=A-1 links keep working: they forward to the hymn's own page.
+const params=new URLSearchParams(window.location.search);
+const hParam=params.get('h');
 if(hParam){
  const k=hymnNumberKey(hParam);
  const found=D.hymns.find(x=>hymnNumberKey(x.referenceNo)===k);
- if(found)showHymn(found,'');
+ if(found)window.location.replace(hymnPath(found));
  else showHymnList(hParam);
 }else{
- showHymnList('');
+ showHymnList(params.get('q')||'');
 }
 </script>
