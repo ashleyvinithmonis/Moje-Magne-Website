@@ -68,7 +68,7 @@ hymns.forEach((h, i) => {
     root: '../',
     title: `${h.name} (${h.referenceNo}) — Somiyak Dhinvasuya | Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)`,
     desc: `${h.referenceNo} · ${h.type} · ${h.name} — Konkani Catholic hymn.`,
-    body: `  <a class="back" href="../hymns.html">← Back to hymns</a>
+    body: `  <a class="back" href="../hymns.html?cat=${slugs[i].split('-')[0].toUpperCase()}">← Back to hymns</a>
   <h1>${esc(h.name)}</h1>
   <div class="toolbar"><small class="hymn-meta">${esc(h.referenceNo)} · ${esc(h.type)}</small><button type="button" class="btn-pill" id="hymnShare">Share hymn</button><button type="button" class="btn-pill" id="hymnMark">☆ Bookmark</button></div>
   <article class="prewrap" data-hymn-ref="${esc(h.referenceNo)}" data-hymn-name="${esc(h.name)}" data-hymn-type="${esc(h.type)}" data-hymn-path="hymns/${slugs[i]}.html">${esc(h.content || 'Text unavailable.')}</article>

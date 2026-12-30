@@ -46,6 +46,11 @@ function selectHymns(hymns, query=''){
  return hymns.filter(h=>!q || [h.name,h.referenceNo,h.type].some(v=>String(v??'').toLowerCase().includes(q)) || (n && hymnNumberKey(h.referenceNo).includes(n)));
 }
 const labels=[];
+// Category = the letter in the hymn number. Order follows the app; nothing is re-sorted.
+const catOf=h=>String(h.referenceNo).match(/^[A-Za-z]*/)[0].toUpperCase();
+const categories=new Map();
+D.hymns.forEach(h=>{const c=catOf(h);if(!categories.has(c))categories.set(c,{type:h.type,hymns:[]});categories.get(c).hymns.push(h)});
+let category='';
 function el(tag,txt,cls){let x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x}
 function showHymnList(initialQuery=''){
  app.replaceChildren();
@@ -57,22 +62,37 @@ function showHymnList(initialQuery=''){
  bar.append(icon,inp,clear);
  let meta=el('small','','search-meta');
  let grid=el('div',undefined,'cards');
- app.append(bar,meta,grid);
+ let chips=el('div',undefined,'category-bar');chips.setAttribute('role','group');chips.setAttribute('aria-label','Hymn categories');
+ app.append(bar,chips,meta,grid);
+ function chip(key,label,count){
+  let b=el('button',label);b.type='button';b.dataset.cat=key;b.append(el('small',String(count)));
+  b.onclick=()=>{category=key;inp.value='';draw()};
+  chips.append(b);
+ }
+ chip('','All hymns',D.hymns.length);
+ categories.forEach((c,key)=>chip(key,key+' · '+c.type,c.hymns.length));
  function draw(){
   grid.replaceChildren();
   let q=inp.value.toLowerCase();
-  const matches=selectHymns(D.hymns, q);
+  // A search always covers every category.
+  if(q.trim())category='';
+  const found=selectHymns(D.hymns, q);
+  const matches=category?found.filter(h=>catOf(h)===category):found;
+  chips.querySelectorAll('button').forEach(b=>{const on=b.dataset.cat===category;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
   const trimmed=inp.value.trim();
   clear.style.display=inp.value?'':'none';
   meta.style.display=trimmed?'':'none';
   meta.textContent=trimmed?matches.length+' of '+D.hymns.length+' hymns matching "'+trimmed+'"':'';
   if(!matches.length){grid.append(el('div','No hymns found for "'+trimmed+'".','empty-state'));return;}
+  let shownCat=null;
   matches.forEach(h=>{
+   const c=catOf(h);
+   if(c!==shownCat){shownCat=c;grid.append(el('h2',c+' · '+h.type,'category-title'));}
    let b=el('a',h.name,'tile');b.href=hymnPath(h);
    b.append(el('small',h.referenceNo+' · '+h.type));
    grid.append(b);
   });
-  window.history.replaceState(null,'',trimmed?'?q='+encodeURIComponent(inp.value):window.location.pathname);
+  window.history.replaceState(null,'',trimmed?'?q='+encodeURIComponent(inp.value):category?'?cat='+category:window.location.pathname);
  }
  clear.onclick=()=>{inp.value='';draw();inp.focus()};
  inp.oninput=draw;
@@ -88,6 +108,8 @@ if(hParam){
  if(found)window.location.replace(hymnPath(found));
  else showHymnList(hParam);
 }else{
+ const wanted=(params.get('cat')||'').toUpperCase();
+ if(categories.has(wanted))category=wanted;
  showHymnList(params.get('q')||'');
 }
 </script>
