@@ -407,6 +407,54 @@
     });
   }
 
+  // Install to home screen
+  function initInstall() {
+    [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'assets/icon-192.png']].forEach(([rel, file]) => {
+      const link = document.createElement('link');
+      link.rel = rel;
+      link.href = new URL(file, getBaseUrl()).href;
+      document.head.append(link);
+    });
+  }
+
+  // Continue reading: remembers the last chapter and hymn on this device
+  const readLast = () => {
+    try { return JSON.parse(localStorage.getItem('mmLast') || '{}') || {}; }
+    catch { return {}; }
+  };
+  function initLastRead() {
+    const chapter = document.getElementById('chapterVerses');
+    const hymn = document.querySelector('article[data-hymn-ref]');
+    const last = readLast();
+    if (chapter) {
+      const d = chapter.dataset;
+      last.chapter = { title: `${d.bookEn} ${d.chapter} · ${d.bookLocal} ${d.chapter}`, url: `bible/${d.slug}/${d.chapter}.html` };
+    }
+    if (hymn) {
+      const d = hymn.dataset;
+      last.hymn = { title: `${d.hymnRef} · ${d.hymnName}`, url: d.hymnPath };
+    }
+    if (chapter || hymn) {
+      try { localStorage.setItem('mmLast', JSON.stringify(last)); } catch {}
+    }
+    const daily = document.getElementById('dailyScripture');
+    const items = [last.chapter, last.hymn].filter(x => x && /^(bible|hymns)\//.test(x.url));
+    if (!daily || !items.length) return;
+    const box = document.createElement('section');
+    box.className = 'continue';
+    const h = document.createElement('h2');
+    h.textContent = 'Continue reading';
+    box.append(h);
+    items.forEach(item => {
+      const a = document.createElement('a');
+      a.className = 'tile';
+      a.href = item.url;
+      a.textContent = item.title;
+      box.append(a);
+    });
+    daily.after(box);
+  }
+
   // Export lightweight helpers for inline page scripts
   window.MM = {
     shareContent,
@@ -421,4 +469,6 @@
   initPrayerShare();
   initBookmarks();
   initOffline();
+  initInstall();
+  initLastRead();
 })();

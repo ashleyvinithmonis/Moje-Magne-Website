@@ -112,7 +112,7 @@ const files = [];
   for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
     const p = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) { if (e.name !== 'scripts' && !e.name.startsWith('.')) walk(p); }
-    else if (/\.(html|css|js|svg|png)$/.test(e.name) && e.name !== 'sw.js' && !e.name.startsWith('google')) {
+    else if (/\.(html|css|js|svg|png|webmanifest)$/.test(e.name) && e.name !== 'sw.js' && !e.name.startsWith('google')) {
       files.push(p.replace(/(^|\/)index\.html$/, '$1') || './');
     }
   }

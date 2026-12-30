@@ -1,4 +1,10 @@
 'use strict';
+// OLD SCRIPT: it rebuilds pages from a past commit and overwrites newer edits.
+// For everyday rebuilds run scripts/build-extras.cjs instead.
+if (!process.argv.includes('--overwrite-my-changes')) {
+  console.error('Stopped: this script would overwrite newer changes. Use scripts/build-extras.cjs.');
+  process.exit(1);
+}
 
 const fs = require('node:fs');
 const path = require('node:path');
