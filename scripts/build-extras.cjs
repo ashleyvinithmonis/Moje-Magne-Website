@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ROOT = path.resolve(__dirname, '..');
-const SITE = 'https://mojemagne.vercel.app';
+const SITE = 'https://moje-magne-website.vercel.app';
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s, 'utf8');
 const load = f => { const c = { window: {} }; vm.runInNewContext(read(f), c); return c.window; };
@@ -20,9 +20,9 @@ const footer = cut('<footer>', '</footer>');
 const rel = (html, root) => html.replace(/(href|src)="(?!https?:|#|\/)/g, `$1="${root}`);
 
 function page({ file, root, title, desc, body, scripts = '', noindex = false }) {
-  const top = file !== 'bookmarks.html' ? header : header
+  const top = !['bookmarks.html', 'feasts.html'].includes(file) ? header : header
     .replace(' class="active" aria-current="page"', '')
-    .replace('href="bookmarks.html"', 'href="bookmarks.html" class="active" aria-current="page"');
+    .replace(`href="${file}"`, `href="${file}" class="active" aria-current="page"`);
   const url = `${SITE}/${file}`;
   write(file, `<!doctype html>
 <html lang="kn">
@@ -118,6 +118,16 @@ page({
   <p class="page-subtitle">Saved on this device and browser only.</p>
   <div id="markList"></div>`,
   scripts: '<script src="data/books.js"></script>\n<script src="assets/bookmarks.js"></script>\n'
+});
+
+page({
+  file: 'feasts.html', root: '',
+  title: 'Catholic Feasts — Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)',
+  desc: 'Catholic feasts and holy days in India for the next twelve months.',
+  body: `  <h1>Catholic Feasts</h1>
+  <p>The next twelve months, following the calendar for India. Please confirm Mass and parish feast times with your parish.</p>
+  <div id="feastList"></div>`,
+  scripts: '<script src="assets/feasts.js"></script>\n'
 });
 
 // 4. Sitemap
