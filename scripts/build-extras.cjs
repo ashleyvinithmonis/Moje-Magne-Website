@@ -20,6 +20,9 @@ const footer = cut('<footer>', '</footer>');
 const rel = (html, root) => html.replace(/(href|src)="(?!https?:|#|\/)/g, `$1="${root}`);
 
 function page({ file, root, title, desc, body, scripts = '', noindex = false }) {
+  const top = file !== 'bookmarks.html' ? header : header
+    .replace(' class="active" aria-current="page"', '')
+    .replace('href="bookmarks.html"', 'href="bookmarks.html" class="active" aria-current="page"');
   const url = `${SITE}/${file}`;
   write(file, `<!doctype html>
 <html lang="kn">
@@ -44,7 +47,7 @@ function page({ file, root, title, desc, body, scripts = '', noindex = false }) 
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body data-root="${root}">
-${rel(header, root)}
+${rel(top, root)}
 <main id="main" class="reading">
   <div class="tools" data-mm-tools></div>
 ${body}
@@ -66,7 +69,7 @@ hymns.forEach((h, i) => {
   page({
     file: `hymns/${slugs[i]}.html`,
     root: '../',
-    title: `${h.name} (${h.referenceNo}) — Somiyak Dhinvasuya | Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)`,
+    title: `${h.name} (${h.referenceNo}) — Somiyak Dhinvasuya | Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)`,
     desc: `${h.referenceNo} · ${h.type} · ${h.name} — Konkani Catholic hymn.`,
     body: `  <a class="back" href="../hymns.html?cat=${slugs[i].split('-')[0].toUpperCase()}">← Back to hymns</a>
   <h1>${esc(h.name)}</h1>
@@ -89,15 +92,32 @@ for (const b of books) {
 }
 write('data/verses.js', `window.MM_VERSES=${JSON.stringify(verses)};\n`);
 
+// Daily verses: hand-picked in scripts/daily-verses.txt, shuffled the same way on every build
+const daily = read('scripts/daily-verses.txt').split('\n').map(s => s.trim()).filter(Boolean).map(line => {
+  const [, slug, ch, from, to] = line.match(/^(\S+) (\d+):(\d+)(?:-(\d+))?$/);
+  const first = Number(from), last = Number(to || from);
+  const rows = verses.filter(v => v[0] === slug && v[1] === Number(ch) && v[2] >= first && v[3] <= last);
+  if (!rows.length || rows[0][2] !== first || rows[rows.length - 1][3] !== last) throw new Error(`Daily verse not found: ${line}`);
+  const b = books.find(x => x.slug === slug);
+  return [slug, b.en, b.local, Number(ch), first, last === first ? null : last, rows.map(v => v[4]).join(' ')];
+});
+let seed = 2027;
+for (let i = daily.length - 1; i > 0; i--) {
+  seed = (seed * 48271) % 2147483647;
+  const j = seed % (i + 1);
+  [daily[i], daily[j]] = [daily[j], daily[i]];
+}
+write('data/daily-verses.js', `window.MM_DAILY_VERSES=${JSON.stringify(daily)};\n`);
+
 // 3. Bookmarks page
 page({
   file: 'bookmarks.html', root: '', noindex: true,
-  title: 'Bookmarks — Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)',
+  title: 'Bookmarks — Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)',
   desc: 'Your saved verses, prayers and hymns.',
   body: `  <h1>Bookmarks</h1>
   <p class="page-subtitle">Saved on this device and browser only.</p>
   <div id="markList"></div>`,
-  scripts: '<script src="assets/bookmarks.js"></script>\n'
+  scripts: '<script src="data/books.js"></script>\n<script src="assets/bookmarks.js"></script>\n'
 });
 
 // 4. Sitemap

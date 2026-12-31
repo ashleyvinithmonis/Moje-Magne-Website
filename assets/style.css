@@ -534,3 +534,5 @@ body.night .category-bar button.active,body.night .category-bar button.active:ho
 .continue{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .continue h2{width:100%;margin:0;font-size:19px}
 .continue .tile{flex:1 1 220px}
+.mark-title{margin:22px 0 10px;font-size:19px}
+.mark-row{align-items:center}

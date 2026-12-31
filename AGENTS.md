@@ -1,4 +1,4 @@
-# Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ) — Project Guidelines
+# Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ) — Project Guidelines
 
 Moje Magne is a Konkani Catholic devotional website and companion to the Android app. It brings the Holy Bible, Prayer Book, and Hymns Book together in one responsive reading experience.
 
@@ -26,7 +26,7 @@ Moje Magne is a Konkani Catholic devotional website and companion to the Android
 
 ## Important Requirements
 
-- Always use the exact name **Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)**.
+- Always use the exact name **Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)**.
 - Preserve all original Konkani text, hymn lyrics, formatting, metadata, and other stored content.
 - Keep hymns in their original app order. **Do not sort alphabetically.**
 - Preserve case-insensitive hymn search and equivalent number formats: `A1`, `A.1`, `A-1`, `A01`, `A.01`, and `A-01`.

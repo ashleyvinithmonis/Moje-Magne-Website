@@ -13,7 +13,7 @@ const { execSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const SITE_URL = 'https://mojemagne.vercel.app';
 const APK_URL = 'https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/releases/download/Moje_Magne_v1/app-debug.apk';
-const BRAND_NAME = 'Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)';
+const BRAND_NAME = 'Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)';
 const TODAY = '2026-12-28';
 
 const SOURCE_REF = process.env.SOURCE_REF || '1c3964a:index.html';
@@ -111,15 +111,15 @@ function renderHeader(rootRel, activeKey, { headingTag = 'div' } = {}) {
     .join('');
 
   const brandInner = headingTag === 'h1'
-    ? `<h1>Moje Magne <span>(ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</span></h1>`
-    : `<div class="brand-title">Moje Magne <span>(ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</span></div>`;
+    ? `<h1>Moje Magne <span>(ಮೊಜೆ ಮಾಗ್ಣೆಂ)</span></h1>`
+    : `<div class="brand-title">Moje Magne <span>(ಮೊಜೆ ಮಾಗ್ಣೆಂ)</span></div>`;
 
   return `<header><a class="brand-link" href="${esc(rootRel)}index.html"><img src="${esc(rootRel)}icon.png" alt="Navy and gold praying hands">${brandInner}</a></header>
 <nav aria-label="Primary navigation">${navHtml}</nav>`;
 }
 
 function renderFooter(rootRel) {
-  return `<footer><strong>Moje Magne · ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</strong><div class="footer-links"><a href="${esc(rootRel)}terms/index.html">Terms &amp; Conditions</a><a href="${esc(rootRel)}privacy/index.html">Privacy Policy</a></div><a class="footer-apk" href="${esc(APK_URL)}">↓ Download Android App</a></footer>
+  return `<footer><strong>Moje Magne · ಮೊಜೆ ಮಾಗ್ಣೆಂ</strong><div class="footer-links"><a href="${esc(rootRel)}terms/index.html">Terms &amp; Conditions</a><a href="${esc(rootRel)}privacy/index.html">Privacy Policy</a></div><a class="footer-apk" href="${esc(APK_URL)}">↓ Download Android App</a></footer>
 <script src="${esc(rootRel)}assets/app.js"></script>
 </body>
 </html>`;
@@ -207,7 +207,7 @@ function build() {
   // 1. HOME (index.html)
   const homeHtml = `${renderHead({
     title: `${BRAND_NAME} — Konkani Holy Bible, Chalthi Magni & Somiyak Dhinvasuya`,
-    description: 'Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ) brings the Konkani Holy Bible, Chalthi Magni (Prayer), and Somiyak Dhinvasuya (Hymn) together with daily Scripture, verse sharing, and search.',
+    description: 'Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ) brings the Konkani Holy Bible, Chalthi Magni (Prayer), and Somiyak Dhinvasuya (Hymn) together with daily Scripture, verse sharing, and search.',
     canonicalPath: 'index.html',
     rootRel: '',
     jsonLd: {
@@ -220,7 +220,7 @@ function build() {
     }
   })}
 <body data-root="">
-<div id="intro" aria-label="Moje Magne introduction"><div class="intro-inner"><img src="icon.png" alt="Praying hands logo"><strong>Moje Magne</strong><span class="intro-kn">ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</span><span class="line"></span></div><button type="button" id="skipIntro">Skip intro</button></div>
+<div id="intro" aria-label="Moje Magne introduction"><div class="intro-inner"><img src="icon.png" alt="Praying hands logo"><strong>Moje Magne</strong><span class="intro-kn">ಮೊಜೆ ಮಾಗ್ಣೆಂ</span><span class="line"></span></div><button type="button" id="skipIntro">Skip intro</button></div>
 <script>(function(){const intro=document.getElementById('intro');if(!intro)return;let navType='';try{const e=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];navType=e?e.type:(performance.navigation&&performance.navigation.type===1?'reload':'');}catch{}let sameRef=false;try{sameRef=!!document.referrer&&new URL(document.referrer).origin===window.location.origin;}catch{}let seen=false;try{seen=sessionStorage.getItem('mmIntroShown')==='1';}catch{}const isReload=navType==='reload';if(!isReload&&(seen||sameRef||navType==='back_forward')){intro.remove();return;}try{sessionStorage.setItem('mmIntroShown','1');}catch{}let closed=false;function close(){if(closed)return;closed=true;intro.classList.add('leaving');setTimeout(()=>intro.remove(),450)}document.getElementById('skipIntro').onclick=close;setTimeout(close,1900);})();</script>
 ${renderHeader('', 'home', { headingTag: 'h1' })}
 <main id="main">
@@ -228,8 +228,8 @@ ${renderHeader('', 'home', { headingTag: 'h1' })}
   <section class="hero">
     <div>
       <span class="hero-eyebrow">KONKANI DEVOTIONAL LIBRARY</span>
-      <h2>Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</h2>
-      <p class="hero-kn">ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ</p>
+      <h2>Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)</h2>
+      <p class="hero-kn">ಮೊಜೆ ಮಾಗ್ಣೆಂ</p>
       <p>Holy Bible, Chalthi Magni (Prayer), and Somiyak Dhinvasuya (Hymn) in Konkani — with shareable, Google-searchable Bible verses.</p>
       <a class="download" href="${esc(APK_URL)}">↓ Download Android App</a>
     </div>
@@ -631,7 +631,7 @@ if(hParam){
   // 5. ABOUT TAB (about.html) — exact credits, links, centered alignment preserved
   const aboutHtml = `${renderHead({
     title: `About — ${BRAND_NAME}`,
-    description: 'Credits, source apps, developer portfolio, and issue tracker for Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ).',
+    description: 'Credits, source apps, developer portfolio, and issue tracker for Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ).',
     canonicalPath: 'about.html',
     rootRel: ''
   })}
@@ -665,7 +665,7 @@ ${renderFooter('')}`;
   ensureDir(termsDir);
   const termsHtml = `${renderHead({
     title: `Terms & Conditions — ${BRAND_NAME}`,
-    description: 'Terms & Conditions for using the Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ) website and Android application.',
+    description: 'Terms & Conditions for using the Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ) website and Android application.',
     canonicalPath: 'terms/index.html',
     rootRel: '../'
   })}
@@ -679,13 +679,13 @@ ${renderHeader('../', '')}
   <article class="legal-panel">
     <div class="legal-header">
       <h1>Terms &amp; Conditions</h1>
-      <p class="legal-brand">Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</p>
+      <p class="legal-brand">Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)</p>
       <p class="legal-effective">Effective Date: [Insert publication date]</p>
     </div>
 
     <section>
       <h2>1. Introduction</h2>
-      <p>Welcome to Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ), a devotional platform created and maintained by Ashley Vinith Monis.</p>
+      <p>Welcome to Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ), a devotional platform created and maintained by Ashley Vinith Monis.</p>
       <p>By accessing or using the Moje Magne website or Android application, you agree to these Terms &amp; Conditions. If you do not agree with these terms, please discontinue using the platform.</p>
     </section>
 
@@ -779,7 +779,7 @@ ${renderFooter('../')}`;
   ensureDir(privacyDir);
   const privacyHtml = `${renderHead({
     title: `Privacy Policy — ${BRAND_NAME}`,
-    description: 'Privacy Policy explaining how Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ) handles information on its website and Android application.',
+    description: 'Privacy Policy explaining how Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ) handles information on its website and Android application.',
     canonicalPath: 'privacy/index.html',
     rootRel: '../'
   })}
@@ -793,7 +793,7 @@ ${renderHeader('../', '')}
   <article class="legal-panel">
     <div class="legal-header">
       <h1>Privacy Policy</h1>
-      <p class="legal-brand">Moje Magne (ಮ್ಹಜೆ ಮಾಗ್ಣೆಂ)</p>
+      <p class="legal-brand">Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)</p>
       <p class="legal-effective">Effective Date: [Insert publication date]</p>
     </div>
 

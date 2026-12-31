@@ -374,35 +374,54 @@
   function initOffline() {
     const tools = document.querySelector('.tools[data-mm-tools]');
     if (!tools) return;
+    if (!('serviceWorker' in navigator) || !window.isSecureContext || !window.caches) return;
+    const base = getBaseUrl();
     const group = document.createElement('div');
     group.className = 'tool-group';
-    const link = document.createElement('a');
-    link.className = 'tool-link';
-    link.href = new URL('bookmarks.html', getBaseUrl()).href;
-    link.textContent = '★ Bookmarks';
-    group.append(link);
+    navigator.serviceWorker.register(new URL('sw.js', base)).catch(() => {});
+    const btn = makeButton('offline-btn');
+    group.append(btn);
     tools.append(group);
 
-    if (!('serviceWorker' in navigator) || !window.isSecureContext || !window.caches) return;
-    navigator.serviceWorker.register(new URL('sw.js', getBaseUrl())).catch(() => {});
-    const btn = makeButton('offline-btn');
-    btn.textContent = '↓ Save for offline';
-    group.append(btn);
+    // Written only after every file has been saved
+    const marker = new URL('offline-complete', base).href;
+    let saved = false;
+    const show = () => { btn.textContent = saved ? '🗑 Delete offline data' : '↓ Save for offline'; };
+    const detect = async () => {
+      try { saved = Boolean(await (await caches.open('mm-library')).match(marker)); }
+      catch { saved = false; }
+      show();
+    };
+    detect();
+    window.addEventListener('pageshow', detect);
+
     btn.addEventListener('click', async () => {
+      if (saved) {
+        if (!window.confirm('Delete the offline library from this device? Your bookmarks are kept.')) return;
+        btn.disabled = true;
+        try {
+          await caches.delete('mm-library');
+          showToast('Offline data deleted');
+        } catch { showToast('Could not delete the offline data'); }
+        btn.disabled = false;
+        await detect();
+        return;
+      }
       if (!window.confirm('Download the whole library (about 65 MB) for reading without internet?')) return;
       btn.disabled = true;
       let failed = 0;
       try {
-        const base = getBaseUrl();
         const files = await (await fetch(new URL('offline-files.json', base))).json();
         const cache = await caches.open('mm-library');
         for (let i = 0; i < files.length; i += 12) {
           await Promise.all(files.slice(i, i + 12).map(f => cache.add(new URL(f, base)).catch(() => { failed++; })));
           btn.textContent = `Saving ${Math.round(Math.min(files.length, i + 12) / files.length * 100)}%`;
         }
+        if (!failed) await cache.put(marker, new Response('ok'));
       } catch { failed = -1; }
       btn.disabled = false;
-      btn.textContent = failed ? '↓ Retry offline save' : '✓ Saved for offline';
+      await detect();
+      if (failed) btn.textContent = '↓ Retry offline save';
       showToast(failed ? 'Some pages could not be saved. Check your connection and retry.' : 'Library saved for offline reading');
     });
   }
@@ -471,4 +490,7 @@
   initOffline();
   initInstall();
   initLastRead();
+  // Keep the current tab visible when the tabs scroll sideways on phones
+  const tab = document.querySelector('nav[aria-label="Primary navigation"] a.active');
+  if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - (tab.parentElement.clientWidth - tab.offsetWidth) / 2;
 })();
