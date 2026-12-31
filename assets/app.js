@@ -474,6 +474,110 @@
     daily.after(box);
   }
 
+  // New Year theme: shows by itself from 31 December to 6 January (device date)
+  function initNewYear() {
+    const now = new Date();
+    const m = now.getMonth(), day = now.getDate();
+    if (!((m === 11 && day === 31) || (m === 0 && day <= 6))) return;
+    const year = m === 11 ? now.getFullYear() + 1 : now.getFullYear();
+    document.body.classList.add('newyear');
+
+    const daily = document.getElementById('dailyScripture');
+    if (!daily) return;
+    const box = document.createElement('section');
+    box.className = 'ny-banner';
+    const add = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      e.className = cls;
+      e.textContent = text;
+      box.append(e);
+      return e;
+    };
+    add('h2', 'ny-title', `✨ Happy New Year ${year} ✨`);
+    add('p', 'ny-local', 'ನವ್ಯಾ ವರ್ಸಾಚೆ ಉಲ್ಲಾಸ್');
+    add('p', 'ny-verse', '“ ಪಳೆ, ಆತಾಂ ಸಗ್ಳ್ಯೊ ವಸ್ತು ಹಾಂವ್ ನವ್ಯಾನ್ ರಚ್ತಾಂ. ”');
+    add('a', 'ny-ref', 'Revelation 21:5 →').href = 'bible/revelation/21.html?from=5&to=5#v5';
+    // Top of the home page, just under the reading tools
+    const tools = document.querySelector('.tools[data-mm-tools]');
+    if (tools) tools.after(box); else daily.before(box);
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colours = ['#f3d289', '#c99a44', '#e5657a', '#5aa9e6', '#7ccf8a'];
+    const layer = cls => {
+      const e = document.createElement('div');
+      e.className = cls;
+      e.setAttribute('aria-hidden', 'true');
+      document.body.append(e);
+      return e;
+    };
+    const piece = (parent, i, styles) => {
+      const e = document.createElement('i');
+      e.style.background = colours[i % colours.length];
+      Object.assign(e.style, styles);
+      parent.append(e);
+      return e;
+    };
+
+    // Gentle snow for as long as the home page is open
+    const snow = layer('ny-snow');
+    for (let i = 0; i < 40; i++) {
+      const flake = document.createElement('i');
+      const size = 4 + Math.random() * 6;
+      const time = 8 + Math.random() * 10;
+      Object.assign(flake.style, {
+        left: `${Math.random() * 100}%`, width: `${size}px`, height: `${size}px`,
+        opacity: String(0.5 + Math.random() * 0.5),
+        animationDuration: `${time}s`, animationDelay: `${-Math.random() * time}s`
+      });
+      snow.append(flake);
+    }
+
+    // Party poppers from both bottom corners, with a shower of confetti
+    let popping = false;
+    const pop = () => {
+      if (popping) return;
+      popping = true;
+      const sky = layer('ny-confetti');
+      for (let i = 0; i < 40; i++) {
+        piece(sky, i, {
+          left: `${Math.random() * 100}%`,
+          animationDelay: `${0.6 + Math.random() * 2}s`,
+          animationDuration: `${2.5 + Math.random() * 2}s`
+        });
+      }
+      ['left', 'right'].forEach(side => {
+        const popper = document.createElement('span');
+        popper.className = `ny-popper ny-${side}`;
+        popper.textContent = '🎉';
+        sky.append(popper);
+        const dir = side === 'left' ? 1 : -1;
+        for (let i = 0; i < 36; i++) {
+          const bit = piece(sky, i, { [side]: '26px', top: 'auto', bottom: '34px' });
+          bit.className = 'ny-burst';
+          bit.style.setProperty('--x', `${dir * (20 + Math.random() * window.innerWidth * 0.6)}px`);
+          bit.style.setProperty('--y', `${-(0.25 + Math.random() * 0.55) * window.innerHeight}px`);
+          bit.style.animationDelay = `${Math.random() * 0.25}s`;
+        }
+      });
+      setTimeout(() => { sky.remove(); popping = false; }, 6000);
+    };
+
+    const again = add('button', 'ny-pop', '🎉 Pop again');
+    again.type = 'button';
+    again.addEventListener('click', pop);
+
+    // Once per visit, after the opening animation so that it is seen
+    try {
+      if (sessionStorage.getItem('mmConfetti')) return;
+      sessionStorage.setItem('mmConfetti', '1');
+    } catch {}
+    const start = () => {
+      if (document.getElementById('intro')) { setTimeout(start, 200); return; }
+      pop();
+    };
+    start();
+  }
+
   // Export lightweight helpers for inline page scripts
   window.MM = {
     shareContent,
@@ -490,6 +594,7 @@
   initOffline();
   initInstall();
   initLastRead();
+  initNewYear();
   // Keep the current tab visible when the tabs scroll sideways on phones
   const tab = document.querySelector('nav[aria-label="Primary navigation"] a.active');
   if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - (tab.parentElement.clientWidth - tab.offsetWidth) / 2;

@@ -536,3 +536,39 @@ body.night .category-bar button.active,body.night .category-bar button.active:ho
 .continue .tile{flex:1 1 220px}
 .mark-title{margin:22px 0 10px;font-size:19px}
 .mark-row{align-items:center}
+
+/* New Year theme (body.newyear is added by app.js for the season only) */
+body.newyear header::after{
+  content:"";position:absolute;left:0;right:0;bottom:-7px;height:12px;pointer-events:none;
+  background:radial-gradient(circle,#f3d289 0 3px,transparent 4px) 0 0/48px 12px,
+    radial-gradient(circle,#e5657a 0 3px,transparent 4px) 16px 0/48px 12px,
+    radial-gradient(circle,#5aa9e6 0 3px,transparent 4px) 32px 0/48px 12px;
+}
+.ny-banner{
+  margin:0 0 20px;padding:24px 18px;text-align:center;border-radius:var(--radius);
+  border:1.5px solid var(--gold);color:#f8ecd0;box-shadow:var(--shadow-lg);
+  background:radial-gradient(circle at 12% 20%,rgba(243,210,137,.28),transparent 30%),
+    radial-gradient(circle at 88% 75%,rgba(229,101,122,.3),transparent 34%),
+    linear-gradient(135deg,#0f1e36,#2b2257);
+}
+.ny-title{margin:0;font-family:var(--font-display);font-size:clamp(22px,5vw,32px);color:#f3d289}
+.ny-local{margin:6px 0 12px;font-size:19px}
+.ny-verse{margin:0 0 8px;line-height:1.7}
+.ny-ref{color:#f3d289;font-weight:600}
+.ny-confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50}
+.ny-confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:ny-fall linear forwards}
+@keyframes ny-fall{to{transform:translateY(105vh) rotate(720deg)}}
+.ny-pop{display:block;margin:14px auto 0;padding:9px 20px;border-radius:999px;border:1px solid #f3d289;background:transparent;color:#f3d289;font:inherit;font-weight:600;cursor:pointer}
+.ny-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40}
+.ny-snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px 1px rgba(90,140,210,.55);animation:ny-snow linear infinite}
+@keyframes ny-snow{50%{margin-left:24px}to{transform:translateY(105vh)}}
+.ny-confetti i.ny-burst{animation:ny-burst 2.6s cubic-bezier(.15,.7,.4,1) both}
+@keyframes ny-burst{
+  0%{opacity:0;transform:translate(0,0)}5%{opacity:1}
+  55%{opacity:1;transform:translate(var(--x),var(--y)) rotate(540deg)}
+  100%{opacity:0;transform:translate(calc(var(--x) * 1.15),calc(var(--y) + 180px)) rotate(900deg)}
+}
+.ny-popper{position:absolute;bottom:14px;font-size:40px;animation:ny-popper 2.4s ease both}
+.ny-left{left:8px;transform-origin:bottom left}
+.ny-right{right:8px;scale:-1 1}
+@keyframes ny-popper{0%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1.35)}25%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
