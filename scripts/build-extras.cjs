@@ -20,7 +20,7 @@ const footer = cut('<footer>', '</footer>');
 const rel = (html, root) => html.replace(/(href|src)="(?!https?:|#|\/)/g, `$1="${root}`);
 
 function page({ file, root, title, desc, body, scripts = '', noindex = false }) {
-  const top = !['bookmarks.html', 'feasts.html'].includes(file) ? header : header
+  const top = !['bookmarks.html', 'feasts.html', 'cards.html', 'today.html'].includes(file) ? header : header
     .replace(' class="active" aria-current="page"', '')
     .replace(`href="${file}"`, `href="${file}" class="active" aria-current="page"`);
   const url = `${SITE}/${file}`;
@@ -109,6 +109,37 @@ for (let i = daily.length - 1; i > 0; i--) {
 }
 write('data/daily-verses.js', `window.MM_DAILY_VERSES=${JSON.stringify(daily)};\n`);
 
+// Verse cards: comfort and courage verses from both lists
+const pick = new Map(daily.map(d => [`${d[0]} ${d[3]}:${d[4]}`, d]));
+for (const line of read('scripts/card-verses.txt').split('\n').map(s => s.trim()).filter(Boolean)) {
+  const [, slug, ch, from, to] = line.match(/^(\S+) (\d+):(\d+)(?:-(\d+))?$/);
+  const first = Number(from), last = Number(to || from);
+  const rows = verses.filter(v => v[0] === slug && v[1] === Number(ch) && v[2] >= first && v[3] <= last);
+  if (pick.has(`${slug} ${ch}:${first}`)) continue;
+  if (!rows.length || rows[0][2] !== first || rows[rows.length - 1][3] !== last) { console.warn(`Card verse skipped: ${line}`); continue; }
+  const b = books.find(x => x.slug === slug);
+  pick.set(`${slug} ${ch}:${first}`, [slug, b.en, b.local, Number(ch), first, last === first ? null : last, rows.map(v => v[4]).join(' ')]);
+}
+write('data/card-verses.js', `window.MM_CARD_VERSES=${JSON.stringify([...pick.values()])};\n`);
+
+page({
+  file: 'cards.html', root: '',
+  title: 'Pick a Verse — Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)',
+  desc: 'Pray, shuffle the cards and receive a Bible verse in Konkani.',
+  body: `  <h1>Pick a Verse</h1>
+  <div id="cardTable" class="card-table"></div>`,
+  scripts: '<script src="data/card-verses.js"></script>\n<script src="data/books.js"></script>\n<script src="assets/cards.js"></script>\n'
+});
+
+page({
+  file: 'today.html', root: '',
+  title: "Today's Feast — Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)",
+  desc: 'What the Catholic Church celebrates today.',
+  body: `  <h1>Today’s Feast</h1>
+  <div id="todayFeast"></div>`,
+  scripts: '<script src="data/saint-pictures.js"></script>\n<script src="assets/feasts.js"></script>\n<script src="assets/today.js"></script>\n'
+});
+
 // 3. Bookmarks page
 page({
   file: 'bookmarks.html', root: '', noindex: true,
@@ -120,6 +151,16 @@ page({
   scripts: '<script src="data/books.js"></script>\n<script src="assets/bookmarks.js"></script>\n'
 });
 
+// Pictures in assets/saints/ are named by date, for example 12-25.jpg
+const fsx = require('fs'), px = require('path');
+const picDir = px.join(__dirname, '..', 'assets', 'saints');
+const pictures = {};
+for (const f of fsx.readdirSync(picDir)) {
+  const m = f.match(/^(\d\d-\d\d)\.(jpe?g|png|webp)$/i);
+  if (m) pictures[m[1]] = f;
+}
+fsx.writeFileSync(px.join(__dirname, '..', 'data', 'saint-pictures.js'), `window.MM_SAINT_PICTURES=${JSON.stringify(pictures)};\n`);
+
 page({
   file: 'feasts.html', root: '',
   title: 'Catholic Feasts — Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ)',
@@ -127,7 +168,7 @@ page({
   body: `  <h1>Catholic Feasts</h1>
   <p>The next twelve months, following the calendar for India. Please confirm Mass and parish feast times with your parish.</p>
   <div id="feastList"></div>`,
-  scripts: '<script src="assets/feasts.js"></script>\n'
+  scripts: '<script src="data/saint-pictures.js"></script>\n<script src="assets/feasts.js"></script>\n'
 });
 
 // 4. Sitemap

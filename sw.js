@@ -25,3 +25,22 @@ self.addEventListener('fetch', e => {
     }
   })());
 });
+
+// Feast notifications (runs only where the browser supports background checks)
+importScripts('assets/feasts.js');
+self.addEventListener('periodicsync', event => {
+  if (event.tag !== 'mm-feasts') return;
+  event.waitUntil((async () => {
+    const today = self.MMFeasts.upcoming(new Date()).filter(f => f.days === 0);
+    const stamp = new Date().toDateString();
+    const store = await caches.open('mm-notify');
+    const last = await store.match('last');
+    if (!today.length || (last && await last.text() === stamp)) return;
+    await self.registration.showNotification('Today’s feast', { body: today.map(f => f.name).join('\n'), tag: 'mm-feast', icon: 'assets/icon-192.png' });
+    await store.put('last', new Response(stamp));
+  })());
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow(new URL('feasts.html', self.registration.scope).href));
+});

@@ -581,3 +581,30 @@ body.newyear header::after{
 .feast-row{display:flex;gap:14px;align-items:center;padding:12px 14px;margin:0 0 8px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border)}
 .feast-row.is-today{border:2px solid var(--gold)}
 .feast-date{flex:0 0 92px;font-weight:700;color:var(--gold-ink);font-size:.9em}
+.saint-pic{flex:0 0 46px;width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--gold-soft);border:1px solid var(--gold);fill:var(--gold-ink);padding:0}
+svg.saint-pic{padding:8px;box-sizing:border-box}
+.feast-line{display:flex;gap:12px;align-items:center;margin:10px 0}
+.feast-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+.feast-date{flex-basis:64px}
+.pray-box,.verse-reveal,.today-card{text-align:center;padding:26px 20px;border-radius:var(--radius);background:var(--surface);border:1.5px solid var(--gold);box-shadow:var(--shadow);margin:0 0 18px}
+.pray-lead{text-align:center;font-size:19px;font-weight:600}
+.pray-text{font-style:italic}
+.card-choice{border:0;margin:16px 0;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.card-choice legend{margin:0 auto 6px;color:var(--muted)}
+.verse-reveal{animation:reveal .6s ease both}
+.reveal-text{font-size:21px;line-height:1.9}
+.reveal-ref{font-weight:700;color:var(--gold-ink)}
+.verse-reveal .feast-actions,.pray-box .pray-go{justify-content:center}
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,96px));gap:12px;justify-content:center}
+.verse-card{aspect-ratio:2/3;border-radius:12px;border:2px solid #f3d289;background:linear-gradient(135deg,#0f1e36,#2b2257);color:#f3d289;font-size:30px;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s}
+.verse-card:enabled:hover{transform:translateY(-6px)}
+.verse-card.chosen{transform:rotateY(180deg) scale(1.08);transition:transform .5s}
+.deck.shuffling .verse-card{animation:shuffle .8s ease-in-out 2}
+@keyframes shuffle{50%{transform:translateX(calc(var(--i) * -14px)) rotate(calc(var(--i) * 7deg))}}
+@keyframes reveal{from{opacity:0;transform:rotateY(90deg)}}
+.today-date{text-align:center;color:var(--muted);font-weight:600}
+.today-card .saint-pic{width:90px;height:90px;flex:none;display:block;margin:0 auto 10px}
+.today-card small{color:var(--muted)}
+.today-card p{line-height:1.8}
+@media (prefers-reduced-motion:reduce){.deck.shuffling .verse-card,.verse-reveal{animation:none}}
+a.btn-pill{display:inline-block;text-decoration:none}
