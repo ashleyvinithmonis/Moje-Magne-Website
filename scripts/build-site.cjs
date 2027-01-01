@@ -647,10 +647,6 @@ ${renderHeader('', 'about')}
     <div class="about-source"><a href="https://apkpure.com/somiyak-dhinvasuyam-%E0%B2%B8%E0%B3%8A%E0%B2%AE%E0%B3%8D%E0%B2%AF%E0%B2%BE%E0%B2%95%E0%B3%8D/com.crasta.kanthara/amp" target="_blank" rel="noopener noreferrer">Hymns Book ↗</a></div>
     <p>All credits go to the respective developers.</p>
     <hr>
-    <p>Brought to you with love by</p>
-    <a href="https://ashleyvinithmonis.vercel.app" target="_blank" rel="noopener noreferrer">Ashley Vinith Monis</a>
-    <p>If you have any issues, please report them here:</p>
-    <a href="https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/issues" target="_blank" rel="noopener noreferrer">Report an issue ↗</a>
     <p>Thank you…</p>
     <h3>Praise the Lord</h3>
     <p>God bless you all</p>
@@ -685,7 +681,7 @@ ${renderHeader('../', '')}
 
     <section>
       <h2>1. Introduction</h2>
-      <p>Welcome to Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ), a devotional platform created and maintained by Ashley Vinith Monis.</p>
+      <p>Welcome to Moje Magne (ಮೊಜೆ ಮಾಗ್ಣೆಂ), a devotional platform created and maintained by the Moje Magne team.</p>
       <p>By accessing or using the Moje Magne website or Android application, you agree to these Terms &amp; Conditions. If you do not agree with these terms, please discontinue using the platform.</p>
     </section>
 
@@ -752,10 +748,8 @@ ${renderHeader('../', '')}
       <h2>9. Contact</h2>
       <p>For questions, suggestions, or concerns regarding Moje Magne:</p>
       <div class="legal-contact">
-        <p><strong>Developer:</strong> Ashley Vinith Monis</p>
-        <p><strong>Website:</strong> <a href="https://ashleyvinithmonis.vercel.app" target="_blank" rel="noopener noreferrer">https://ashleyvinithmonis.vercel.app</a></p>
-        <p><strong>Issues and Feedback:</strong> <a href="https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/issues" target="_blank" rel="noopener noreferrer">https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/issues</a></p>
-        <p><strong>Instagram:</strong> <a href="https://www.instagram.com/ashleyvinithmonis" target="_blank" rel="noopener noreferrer">https://www.instagram.com/ashleyvinithmonis</a></p>
+                <p><strong>Email:</strong> <a href="mailto:moje.magne@gmail.com">moje.magne@gmail.com</a></p>
+        <p><strong>Instagram:</strong> <a href="https://www.instagram.com/mojemagne" target="_blank" rel="noopener noreferrer">https://www.instagram.com/mojemagne</a></p>
       </div>
     </section>
 
@@ -800,7 +794,7 @@ ${renderHeader('../', '')}
     <section>
       <h2>1. Introduction</h2>
       <p>Your privacy is important to us.</p>
-      <p>This Privacy Policy explains how Moje Magne, a devotional website and Android application developed by Ashley Vinith Monis, handles information when you use the platform.</p>
+      <p>This Privacy Policy explains how Moje Magne, a devotional website and Android application developed by the Moje Magne team, handles information when you use the platform.</p>
       <p>Moje Magne provides access to devotional resources, including the Holy Bible, Prayer Book, and Hymns Book.</p>
     </section>
 
@@ -895,10 +889,8 @@ ${renderHeader('../', '')}
       <h2>13. Contact</h2>
       <p>For questions or concerns regarding this Privacy Policy:</p>
       <div class="legal-contact">
-        <p><strong>Developer:</strong> Ashley Vinith Monis</p>
-        <p><strong>Website:</strong> <a href="https://ashleyvinithmonis.vercel.app" target="_blank" rel="noopener noreferrer">https://ashleyvinithmonis.vercel.app</a></p>
-        <p><strong>Instagram:</strong> <a href="https://www.instagram.com/ashleyvinithmonis" target="_blank" rel="noopener noreferrer">https://www.instagram.com/ashleyvinithmonis</a></p>
-        <p><strong>Issues and Feedback:</strong> <a href="https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/issues" target="_blank" rel="noopener noreferrer">https://github.com/ashleyvinithmonis/Somyak_Dhinvasuya/issues</a></p>
+                <p><strong>Email:</strong> <a href="mailto:moje.magne@gmail.com">moje.magne@gmail.com</a></p>
+        <p><strong>Instagram:</strong> <a href="https://www.instagram.com/mojemagne" target="_blank" rel="noopener noreferrer">https://www.instagram.com/mojemagne</a></p>
       </div>
     </section>
 
