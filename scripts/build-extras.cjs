@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ROOT = path.resolve(__dirname, '..');
-const SITE = 'https://moje-magne-website.vercel.app';
+const SITE = 'https://mojemagne.vercel.app';
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s, 'utf8');
 const load = f => { const c = { window: {} }; vm.runInNewContext(read(f), c); return c.window; };
