@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://moje-magne-website.vercel.app/sitemap.xml
+Sitemap: https://mojemagne.vercel.app/sitemap.xml

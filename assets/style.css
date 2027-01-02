@@ -354,13 +354,15 @@ a.tile{display:block;text-decoration:none;color:var(--ink)}
   border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:24px;
   background:var(--surface);color:var(--ink);box-shadow:var(--shadow);text-align:center;
 }
-.about-panel p,.about-panel h3,.about-panel .about-source{text-align:center}
+.about-panel p,.about-panel h3{text-align:center}
 .about-panel h3{font-family:var(--font-display);color:var(--gold-ink);margin:16px 0 6px}
-.about-source{
-  padding:14px 18px;margin:10px 0;border:1px solid var(--border);border-radius:14px;
-  background:var(--surface-2);transition:transform .18s ease,border-color .18s ease;
+.about-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 18px}
+.about-panel a.about-source{
+  display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;
+  border:1px solid var(--border);border-radius:999px;font-size:.88em;font-weight:600;
+  overflow-wrap:anywhere;transition:background-color .18s ease,border-color .18s ease;
 }
-.about-source:hover{transform:translateY(-2px);border-color:var(--gold)}
+.about-panel a.about-source:hover{border-color:var(--gold);background:var(--gold-soft);text-decoration:none}
 .about-panel a{color:var(--gold-ink);font-weight:700;text-decoration:none}
 .about-panel a:hover{text-decoration:underline}
 .about-panel hr{border:0;border-top:1px solid var(--border);margin:24px auto;max-width:180px}
